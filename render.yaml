@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: mindshift-affiliate
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: USER_SESSION_SECRET
+        sync: false
+      - key: FIRESTORE_DATABASE_ID
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: Mindshift Books
+      - key: BREVO_SENDER_EMAIL
+        value: contact@mindshiftbooks.shop
+      - key: BREVO_BANK_OTP_TEMPLATE_ID
+        value: "3"
+      - key: BREVO_AFFILIATE_WELCOME_TEMPLATE_ID
+        value: "4"
+      - key: PUBLIC_URL
+        value: https://mindshiftbooks.shop
