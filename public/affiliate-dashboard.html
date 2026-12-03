@@ -302,6 +302,76 @@ a.browse:hover svg{transform:translateX(2px);}
 .sk-row{display:flex;align-items:center;gap:13px;padding:13px 0}
 .sk-ico{width:40px;height:40px;border-radius:12px;flex:none}
 @media (prefers-reduced-motion:reduce){.sk{animation:none}}
+/* ── Product-affiliate dashboard ── */
+.sidebar-nav{overflow-y:auto;}
+.nav-group{padding:14px 14px 6px;font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c-mute,#94a3b8);}
+.nav-item.sub{padding:10px 14px 10px 20px;font-size:.86rem;}
+.nav-item.sub svg{width:17px;height:17px;}
+.blk{margin:16px 22px 0;}
+.qa-row{display:flex;gap:10px;margin:18px 22px 0;flex-wrap:wrap;}
+.qa{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 14px;border-radius:999px;border:1px solid var(--c-line,#e2e8f0);background:var(--c-bg2,#f1f5f9);color:var(--primary);font:inherit;font-weight:800;font-size:.84rem;text-decoration:none;cursor:pointer;white-space:nowrap;}
+.qa:active{transform:scale(.97);}
+.qa.primary{flex-basis:100%;background:linear-gradient(90deg,var(--indigo),var(--accent));color:#fff;border-color:transparent;padding:14px;font-size:.92rem;}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+.pill.pending{background:rgba(245,158,11,.15);color:#b45309;}
+.pill.confirmed,.pill.completed{background:rgba(22,163,74,.13);color:#15803d;}
+.pill.cancelled,.pill.refunded,.pill.failed,.pill.reversed,.pill.abandoned{background:rgba(220,38,38,.11);color:#b91c1c;}
+.pill.processing,.pill.in-progress{background:rgba(79,70,229,.11);color:var(--indigo);}
+[data-theme="dark"] .pill.pending{color:#fbbf24;} [data-theme="dark"] .pill.confirmed,[data-theme="dark"] .pill.completed{color:#4ade80;}
+[data-theme="dark"] .pill.cancelled,[data-theme="dark"] .pill.refunded,[data-theme="dark"] .pill.failed,[data-theme="dark"] .pill.reversed,[data-theme="dark"] .pill.abandoned{color:#f87171;}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--c-bg2,#f1f5f9);margin:18px 22px 0;}
+.tabs a{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:.84rem;font-weight:700;color:var(--c-sub2,#64748b);text-decoration:none;}
+.tabs a.on{background:var(--c-bg,#fff);color:var(--primary);box-shadow:0 1px 4px rgba(15,23,42,.14);}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 22px;margin-top:18px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{flex:none;border:1px solid var(--c-line,#e2e8f0);background:var(--c-bg,#fff);color:var(--c-sub2,#64748b);border-radius:999px;padding:8px 14px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer;}
+.chip.on{background:var(--c-ink-bg,#0f172a);color:#fff;border-color:transparent;}
+.custom-range{display:flex;gap:8px;align-items:flex-end;margin:12px 22px 0;}
+.custom-range .field{flex:1;margin:0;min-width:0;}
+.custom-range .save-btn{width:auto;margin:0;padding:12px 16px;}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 22px 0;}
+.metric{background:var(--c-bg,#fff);border:1px solid var(--c-line,#f1f5f9);border-radius:18px;padding:14px 16px;min-width:0;}
+.metric .v{font-size:1.25rem;font-weight:900;letter-spacing:-.02em;line-height:1.2;overflow:hidden;text-overflow:ellipsis;}
+.metric .l{font-size:.76rem;color:var(--c-mute,#94a3b8);font-weight:700;margin-top:3px;}
+.fn-card.blk{margin:16px 22px 0;}
+.legend{display:flex;gap:14px;margin-top:10px;font-size:.74rem;font-weight:700;color:var(--c-sub2,#64748b);}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;}
+.pcard{display:flex;flex-direction:column;gap:12px;background:var(--c-bg,#fff);border:1px solid var(--c-line,#f1f5f9);border-radius:20px;padding:16px;margin:14px 22px 0;}
+.pc-top{display:flex;gap:14px;}
+.pc-cover{width:68px;height:94px;border-radius:8px;object-fit:cover;background:var(--c-bg2,#f1f5f9);flex:none;}
+.pc-info{min-width:0;flex:1;}
+.pc-title{font-size:1rem;font-weight:800;line-height:1.25;}
+.pc-meta{font-size:.78rem;color:var(--c-sub2,#64748b);margin-top:3px;}
+.pc-price{font-size:1.05rem;font-weight:900;margin-top:8px;}
+.pc-earn{display:flex;gap:8px;flex-wrap:wrap;}
+.tag{font-size:.76rem;font-weight:800;padding:5px 11px;border-radius:999px;background:rgba(79,70,229,.10);color:var(--indigo);}
+.tag.green{background:rgba(22,163,74,.12);color:#15803d;}
+.link-card.light{margin:16px 22px 0;}
+.share-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+.share-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:.74rem;font-weight:700;text-decoration:none;cursor:pointer;}
+.share-btn svg{width:20px;height:20px;}
+.note{font-size:.8rem;color:var(--c-sub2,#64748b);line-height:1.5;margin:14px 22px 0;}
+.rec{padding:14px 0;border-bottom:1px solid var(--c-line,#f1f5f9);}
+.rec:last-child{border-bottom:0;padding-bottom:0;}.rec:first-child{padding-top:0;}
+.rec-top{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.rec-title{font-weight:800;font-size:.92rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rec-sub{font-size:.76rem;color:var(--c-sub2,#64748b);margin-top:4px;line-height:1.5;}
+.rec-amt{font-weight:900;font-size:.95rem;color:#16a34a;}
+.rec-amt.neg{color:var(--c-red-txt,#dc2626);}
+.prog{height:12px;border-radius:999px;background:var(--c-bg2,#f1f5f9);overflow:hidden;margin-top:10px;}
+.prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--indigo),#06b6d4);transition:width .7s cubic-bezier(.22,1,.36,1);}
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--c-mute,#94a3b8);text-align:right;padding:0 0 8px 10px;}
+.tbl th:first-child,.tbl td:first-child{text-align:left;padding-left:0;}
+.tbl td{padding:11px 0 11px 10px;border-top:1px solid var(--c-line,#f1f5f9);text-align:right;font-weight:700;}
+.tbl td:first-child{font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hbar{margin-bottom:12px;}.hbar:last-child{margin-bottom:0;}
+.hbar-top{display:flex;justify-content:space-between;gap:10px;font-size:.82rem;font-weight:700;margin-bottom:6px;}
+.hbar-top span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.err-box{margin:30px 22px;padding:22px 18px;border:1px solid var(--c-line,#f1f5f9);border-radius:18px;text-align:center;color:var(--c-sub2,#64748b);font-size:.88rem;line-height:1.5;}
+.err-box button{margin-top:12px;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;background:var(--c-bg2,#f1f5f9);color:var(--primary);cursor:pointer;}
+.back-link{display:inline-flex;align-items:center;gap:4px;margin:18px 22px 0;font-size:.82rem;font-weight:800;color:var(--indigo);text-decoration:none;}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -316,21 +386,45 @@ a.browse:hover svg{transform:translateX(2px);}
     <div class="name">MindShift Books</div>
   </div>
   <div class="sidebar-nav">
-    <button class="nav-item active" data-view="overview" id="navOverview">
+    <button class="nav-item active" data-view="overview" data-go="#overview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       Overview
     </button>
-    <a class="nav-item" href="/affiliate/readers">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><path d="M16 4.6a3.5 3.5 0 010 6.8"/><path d="M18 14.2a6.5 6.5 0 013.5 5.8"/></svg>
-      Readers
-    </a>
-    <a class="nav-item" href="/affiliate/payout">
+    <button class="nav-item" data-view="products" data-go="#products">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h12"/></svg>
+      Products
+    </button>
+    <button class="nav-item" data-view="analytics" data-go="#analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/></svg>
+      Analytics
+    </button>
+
+    <div class="nav-group">Sales</div>
+    <button class="nav-item sub" data-view="sales" data-go="#sales">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.4"/><circle cx="18" cy="21" r="1.4"/><path d="M2 3h2l2.6 12.4a2 2 0 002 1.6h8.8a2 2 0 002-1.5L21 8H6"/></svg>
+      Sales
+    </button>
+    <button class="nav-item sub" data-view="abandoned" data-go="#abandoned">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Abandoned Checkout
+    </button>
+
+    <div class="nav-group">Wallet</div>
+    <button class="nav-item sub" data-view="wallet" data-go="#wallet">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h13a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><path d="M16 12h4"/></svg>
-      Payout
-    </a>
-    <button class="nav-item" data-view="account" id="navAccount">
+      Wallet
+    </button>
+    <button class="nav-item sub" data-view="payouts" data-go="#payouts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></svg>
+      Payouts
+    </button>
+    <button class="nav-item sub" data-view="upcoming" data-go="#upcoming">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Upcoming Payout
+    </button>
+    <button class="nav-item sub" data-view="settings" data-go="#settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
-      My Account
+      Payout Settings
     </button>
   </div>
   <div class="sidebar-foot">
@@ -403,7 +497,7 @@ a.browse:hover svg{transform:translateX(2px);}
 <script>
   const main = document.getElementById('mainContent');
   const nf = new Intl.NumberFormat('en-NG');
-  let AFFILIATE = null, REFERRED = [];
+  let AFFILIATE = null;
   let currentView = 'overview';
 
   const ICON = {
@@ -437,224 +531,512 @@ a.browse:hover svg{transform:translateX(2px);}
   document.getElementById('menuBtn').addEventListener('click', openSidebar);
   overlay.addEventListener('click', closeSidebar);
 
-  function setView(view) {
+  // ══ Product-affiliate dashboard ═════════════════════════════════════════
+  // Hash-routed views: #overview #products #products/<bookId> #analytics #sales #abandoned
+  //                    #wallet #payouts #upcoming #settings
+  const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
+  const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
+
+  const money = (n) => '₦' + nf.format(Math.round(Number(n) || 0));
+  const pct = (r) => (Math.round(Number(r) * 1000) / 10) + '%';
+  const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
+  const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+  const fmtDateTime = (iso) => iso ? new Date(iso).toLocaleString('en-NG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
+  const pillClass = (s) => String(s || '').toLowerCase().replace(/\s+/g, '-');
+  const pill = (s) => `<span class="pill ${pillClass(s)}">${escapeHtml(s)}</span>`;
+
+  async function api(path, opts) {
+    opts = opts || {};
+    const token = await window.MSBAuth.getIdToken();
+    const headers = { Authorization: `Bearer ${token}` };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { const e = new Error(data.error || 'Something went wrong. Please try again.'); e.status = res.status; throw e; }
+    return data;
+  }
+
+  function skeleton() {
+    main.innerHTML = `
+      <div class="sk-hero" aria-busy="true" aria-label="Loading">
+        <div class="sk sk-line" style="width:92px;height:12px"></div>
+        <div class="sk sk-line" style="width:80%;height:26px;margin-top:6px"></div>
+        <div class="sk sk-line" style="width:90%;margin-top:10px"></div>
+      </div>
+      <div class="sk" style="height:96px;border-radius:20px;margin:18px 22px 0"></div>
+      <div class="sk" style="height:140px;border-radius:20px;margin:14px 22px 0"></div>`;
+  }
+  function showError(err, retry) {
+    main.innerHTML = `<div class="err-box">${escapeHtml(err && err.message ? err.message : 'Could not load this page.')}<br><button type="button" id="retryBtn">Try again</button></div>`;
+    document.getElementById('retryBtn').addEventListener('click', retry);
+  }
+  function hero(eyebrow, title, sub) {
+    return `<div class="hero"><span class="eyebrow">${ICON.spark} ${escapeHtml(eyebrow)}</span><h1>${escapeHtml(title)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+  }
+  const empty = (msg) => `<div class="empty" style="margin:18px 22px 0">${msg}</div>`;
+
+  // Guards against a slow response painting over a newer screen.
+  let renderToken = 0;
+  async function load(fn, paint) {
+    const my = ++renderToken;
+    skeleton();
+    try {
+      const data = await fn();
+      if (my !== renderToken) return;
+      paint(data);
+    } catch (err) {
+      if (my !== renderToken) return;
+      showError(err, () => load(fn, paint));
+    }
+  }
+
+  // ── Router ──
+  const VIEWS = ['overview', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings'];
+  function parseHash() {
+    let h = (location.hash || '').replace(/^#/, '');
+    if (!h && new URLSearchParams(location.search).get('view') === 'account') h = 'settings';
+    const parts = h.split('/');
+    return { view: VIEWS.includes(parts[0]) ? parts[0] : 'overview', arg: parts[1] ? decodeURIComponent(parts[1]) : null };
+  }
+  function route() {
+    if (!AFFILIATE) return;
+    const { view, arg } = parseHash();
     currentView = view;
-    document.getElementById('navOverview').classList.toggle('active', view === 'overview');
-    document.getElementById('navAccount').classList.toggle('active', view === 'account');
+    document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     closeSidebar();
     window.scrollTo(0, 0);
-    if (view === 'overview') renderOverviewView();
-    else renderAccountView();
+    if (view === 'overview') return renderOverview();
+    if (view === 'products') return arg ? renderPromote(arg) : renderProducts();
+    if (view === 'analytics') return renderAnalytics('30d');
+    if (view === 'sales') return renderSales();
+    if (view === 'abandoned') return renderAbandoned();
+    if (view === 'wallet') return renderWallet();
+    if (view === 'payouts') return renderPayouts();
+    if (view === 'upcoming') return renderUpcoming();
+    return renderSettingsView();
   }
-  document.getElementById('navOverview').addEventListener('click', () => setView('overview'));
-  document.getElementById('navAccount').addEventListener('click', () => setView('account'));
+  function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
+  window.addEventListener('hashchange', route);
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-go]');
+    if (!t) return;
+    e.preventDefault();
+    go(t.getAttribute('data-go'));
+  });
+  function setView() { route(); }
+
+  // ── Small chart helpers ──
+  function lineChart(series, keys) {
+    const W = 320, H = 110, P = 6, n = series.length;
+    const max = Math.max(1, ...series.flatMap(s => keys.map(k => Number(s[k.k]) || 0)));
+    const x = (i) => n <= 1 ? W / 2 : P + i * (W - 2 * P) / (n - 1);
+    const y = (v) => H - P - (v / max) * (H - 2 * P);
+    const lines = keys.map(k => {
+      const pts = series.map((s, i) => `${x(i).toFixed(1)},${y(Number(s[k.k]) || 0).toFixed(1)}`).join(' ');
+      return `<polyline points="${pts}" fill="none" stroke="${k.color}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+    }).join('');
+    const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${(H * f).toFixed(1)}" y2="${(H * f).toFixed(1)}" stroke="currentColor" opacity=".08"/>`).join('');
+    const first = series[0] && series[0].d, last = series[n - 1] && series[n - 1].d;
+    const short = (d) => d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-NG', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+    return `<svg class="fn-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Performance chart">${grid}${lines}</svg>
+      <div class="fn-axis"><span>${short(first)}</span><span>${short(last)}</span></div>
+      <div class="legend">${keys.map(k => `<span><i style="background:${k.color}"></i>${escapeHtml(k.label)}</span>`).join('')}</div>`;
+  }
+  const CLICK_SALE_KEYS = [{ k: 'clicks', color: '#4f46e5', label: 'Clicks' }, { k: 'sales', color: '#06b6d4', label: 'Book purchases' }];
+
+  // ── Overview ──
+  function renderOverview() {
+    load(() => api('/api/affiliate/overview'), (o) => {
+      const first = (o.name || '').trim().split(/\s+/)[0] || 'there';
+      const s = o.summary, p = o.performance, a = o.activity;
+      const w = AFFILIATE;
+      main.innerHTML = `
+        ${hero('Overview', `Welcome back, ${first}`, 'Here’s how your book promotions are doing.')}
+        <div class="qa-row">
+          <a class="qa primary" href="#products" data-go="#products">${ICON.spark} Browse Products</a>
+          <a class="qa" href="#sales" data-go="#sales">View Sales</a>
+          <a class="qa" href="#wallet" data-go="#wallet">View Wallet</a>
+        </div>
+
+        <a class="bal-card" href="#wallet" data-go="#wallet">
+          <div class="bal-top">
+            <div class="bal-ico">${ICON.wallet}</div>
+            <div class="bal-info"><div class="bal-lbl">Available balance</div><div class="bal-val">${money(s.availableBalance)}</div></div>
+            <span class="bal-go">Wallet <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+          </div>
+          <div class="bal-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}</div>
+        </a>
+
+        <div class="metric-grid">
+          <div class="metric"><div class="v">${money(s.totalEarnings)}</div><div class="l">Total earnings</div></div>
+          <div class="metric"><div class="v">${nf.format(s.totalSales)}</div><div class="l">Total sales</div></div>
+          <div class="metric"><div class="v">${money(s.totalPaidOut)}</div><div class="l">Total paid out</div></div>
+          <div class="metric"><div class="v">${money(s.pendingCommission)}</div><div class="l">Pending commission</div></div>
+        </div>
+
+        <div class="fn-card blk">
+          <div class="fn-tag">Performance · last ${p.periodDays} days</div>
+          <div class="fn-figs">
+            <div class="fn-fig"><b>${nf.format(p.totalClicks)}</b><span>Clicks</span></div>
+            <div class="fn-fig"><b>${nf.format(p.bookPurchases)}</b><span>Book purchases</span></div>
+            <div class="fn-fig"><b>${p.conversionRate}%</b><span>Conversion</span></div>
+          </div>
+          ${p.totalClicks || p.bookPurchases ? lineChart(p.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity yet. Pick a book in <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:800">Products</a> and share your link.</div>`}
+        </div>
+
+        <div class="fn-card blk">
+          <div class="fn-tag">Recent sales</div>
+          ${a.recentSales.length ? a.recentSales.map(r => `
+            <div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(r.book)}</div><div class="rec-amt">+${money(r.commission)}</div></div>
+            <div class="rec-sub">${fmtDate(r.date)} · ${pill(r.status)}</div></div>`).join('') : `<div class="fn-empty">No sales yet.</div>`}
+        </div>
+
+        <div class="fn-card blk">
+          <div class="fn-tag">Recent commission activity</div>
+          ${a.recentCommission.length ? a.recentCommission.map(e => {
+            const label = { pending: 'Commission recorded (pending)', confirmed: 'Commission confirmed', refunded: 'Commission reversed (refund)', cancelled: 'Commission reversed (cancelled)' }[e.kind] || 'Commission update';
+            const neg = e.kind === 'refunded' || e.kind === 'cancelled';
+            return `<div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(e.book)}</div><div class="rec-amt ${neg ? 'neg' : ''}">${neg ? '−' : '+'}${money(e.amount)}</div></div>
+            <div class="rec-sub">${label} · ${fmtDateTime(e.at)}</div></div>`;
+          }).join('') : `<div class="fn-empty">Nothing yet.</div>`}
+        </div>
+
+        <div class="fn-card blk" style="margin-bottom:40px">
+          <div class="fn-tag">Recent payout activity</div>
+          ${a.recentPayouts.length ? a.recentPayouts.map(r => `
+            <div class="rec"><div class="rec-top"><div class="rec-title">${money(r.amount)}</div>${pill(r.status)}</div>
+            <div class="rec-sub">${fmtDate(r.createdAt)} · ${escapeHtml(r.reference)}</div></div>`).join('') : `<div class="fn-empty">No payouts yet.</div>`}
+        </div>
+        ${o.legacy ? `<div class="note" style="margin-bottom:40px">Includes ${money(o.legacy.earned)} earned across ${nf.format(o.legacy.sales)} sale${o.legacy.sales === 1 ? '' : 's'} under the previous referral program. Your history and balance are unchanged — new earnings come from book links only.</div>` : ''}`;
+    });
+  }
 
   // One-line status under the available balance.
   function balanceNote(a) {
-    const min = a.minPayout || 5000, avail = a.availableBalance || 0, pending = a.pendingPayout || 0;
-    if (pending > 0) return `₦${nf.format(pending)} is queued for this Monday's payout.`;
-    if (avail >= min) return 'You\'ve cleared the minimum — this goes out in your next Monday payout.';
-    return `₦${nf.format(Math.max(0, min - avail))} more to reach the ₦${nf.format(min)} minimum payout.`;
+    const min = a.minPayout || 5000, avail = a.availableBalance || 0, queued = a.pendingPayout || 0;
+    if (queued > 0) return `${money(queued)} is queued for payout.`;
+    if (avail >= min) return 'You’ve cleared the minimum — you can withdraw, or it goes out in the next payout run.';
+    return `${money(Math.max(0, min - avail))} more to reach the ${money(min)} minimum payout.`;
   }
 
-  // ── Overview view ──
-  function renderOverviewView() {
-    const affiliate = AFFILIATE;
-    // Hardcoded to the main storefront domain, not window.location.origin —
-    // this dashboard now lives on affiliate.mindshiftbooks.shop, but the
-    // link itself must point where auth.js actually captures ?ref= and
-    // sends people to shop, not wherever the dashboard happens to be hosted.
-    const link = `https://mindshiftbooks.shop/?ref=${affiliate.code}`;
-
-    main.innerHTML = `
-      <div class="hero">
-        <span class="eyebrow">${ICON.spark} Overview</span>
-        <h1>Hey ${escapeHtml((affiliate.name || '').split(' ')[0] || 'there')}, here's how you're doing.</h1>
-        <div class="sub">Every book sold through your link earns you 15% — tracked automatically, no codes needed.</div>
-      </div>
-
-      <div class="link-card">
-        <div class="label">${ICON.link} Your referral link</div>
-        <div class="link-row">
-          <div class="link-box" id="linkBox">${link}</div>
-          <button class="copy-btn" id="copyBtn">${ICON.copy} Copy</button>
+  // ── Products ──
+  let PRODUCTS_CACHE = null;
+  function productCard(p) {
+    return `<div class="pcard">
+      <div class="pc-top">
+        ${safeUrl(p.coverUrl) ? `<img class="pc-cover" src="${escapeHtml(p.coverUrl)}" alt="" loading="lazy">` : `<div class="pc-cover"></div>`}
+        <div class="pc-info">
+          <div class="pc-title">${escapeHtml(p.title)}</div>
+          <div class="pc-meta">${escapeHtml(p.author)} · ${escapeHtml(p.category)}</div>
+          <div class="pc-price">${money(p.priceNGN)}</div>
         </div>
       </div>
+      <div class="pc-earn"><span class="tag">${pct(p.commissionRate)} commission</span><span class="tag green">≈ ${money(p.commissionPerSale)} per sale</span></div>
+      <button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">Promote Book</button>
+    </div>`;
+  }
+  function renderProducts() {
+    load(() => api('/api/affiliate/products'), (d) => {
+      PRODUCTS_CACHE = d;
+      main.innerHTML = `
+        ${hero('Products', 'Promote Books & Earn', `Pick a book and get your own link for it. You earn the commission shown on each book whenever someone buys that book through your link.`)}
+        ${d.products.length ? d.products.map(productCard).join('') : empty('No books are open for promotion right now. Check back soon.')}
+        <div style="height:40px"></div>`;
+    });
+  }
 
-      <a class="bal-card" href="/affiliate/payout" aria-label="Available balance — view payout details">
-        <div class="bal-top">
-          <div class="bal-ico">${ICON.wallet || ICON.trend}</div>
-          <div class="bal-info">
-            <div class="bal-lbl">Available balance</div>
-            <div class="bal-val">₦${nf.format(affiliate.availableBalance || 0)}</div>
+  // ── Product promotion (unique link + sharing) ──
+  const SHARE_ICON = {
+    x: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.2 2H21l-6.5 7.4L22 22h-6l-4.7-6.2L5.9 22H3l7-8L2.5 2h6.1l4.2 5.6L18.2 2zm-1 18h1.6L7.9 3.9H6.2L17.2 20z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.9A8.5 8.5 0 1 1 8 19.3L3 21z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1.2-1.2-1.8-1-.8.6c-.8-.4-1.5-1.1-1.9-1.9l.6-.8-1-1.8L9 9.5z"/></svg>',
+    fb: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.4c0-.9.4-1.7 1.8-1.7h1.6V3.8c-.3 0-1.3-.2-2.4-.2-2.5 0-4.1 1.5-4.1 4.2v2.7H7.5v3.3h2.9V22h3.1z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>'
+  };
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+    try {
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (_) { return false; }
+  }
+  async function renderPromote(productId) {
+    const my = ++renderToken;
+    skeleton();
+    try {
+      if (!PRODUCTS_CACHE) PRODUCTS_CACHE = await api('/api/affiliate/products');
+      if (my !== renderToken) return;
+      const p = PRODUCTS_CACHE.products.find(x => x.id === productId);
+      if (!p) { main.innerHTML = `<a class="back-link" href="#products" data-go="#products">← All books</a>${empty('That book isn’t available for promotion.')}`; return; }
+      const windowDays = PRODUCTS_CACHE.attributionWindowDays || 30;
+      main.innerHTML = `
+        <a class="back-link" href="#products" data-go="#products">← All books</a>
+        ${hero('Promote', p.title, `${escapeHtml(p.author)} · ${escapeHtml(p.category)}`)}
+        <div class="pcard">
+          <div class="pc-top">
+            ${safeUrl(p.coverUrl) ? `<img class="pc-cover" src="${escapeHtml(p.coverUrl)}" alt="">` : `<div class="pc-cover"></div>`}
+            <div class="pc-info"><div class="pc-meta">Price</div><div class="pc-price" style="margin-top:2px">${money(p.priceNGN)}</div>
+              <div class="pc-meta" style="margin-top:10px">Commission</div><div class="pc-price" style="margin-top:2px">${pct(p.commissionRate)}</div></div>
           </div>
-          <span class="bal-go">Payout <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+          <div class="pc-earn"><span class="tag green">Estimated earnings: ${money(p.commissionPerSale)} per sale</span></div>
         </div>
-        <div class="bal-note">${balanceNote(affiliate)}</div>
-      </a>
-
-      <div class="earn-grid">
-        <div class="earn-tile">
-          <div class="stat-icon">${ICON.trend}</div>
-          <div class="earn-val">₦${nf.format(affiliate.earned || 0)}</div>
-          <div class="stat-lbl">Total earned</div>
+        <div id="linkZone"></div>
+        <div class="note">Your link takes people straight to this book’s page. You earn only when this book is bought through your link — if they return to the same book within ${windowDays} days, your link still counts. Commission on other books isn’t included, and customers aren’t permanently tied to you.</div>
+        <div style="height:40px"></div>`;
+      paintLinkZone(p, p.link);
+    } catch (err) { if (my === renderToken) showError(err, () => renderPromote(productId)); }
+  }
+  function paintLinkZone(p, url) {
+    const zone = document.getElementById('linkZone');
+    if (!zone) return;
+    if (!url) {
+      zone.innerHTML = `<div class="blk"><button type="button" class="save-btn" id="genBtn" style="margin:0">Generate my link</button><div class="save-msg" id="genMsg"></div></div>`;
+      document.getElementById('genBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('genBtn'), msg = document.getElementById('genMsg');
+        btn.disabled = true; btn.textContent = 'Generating…'; msg.className = 'save-msg';
+        try {
+          const r = await api('/api/affiliate/links', { method: 'POST', body: { productId: p.id } });
+          p.link = r.url; p.linkId = r.linkId;
+          paintLinkZone(p, r.url);
+        } catch (err) {
+          btn.disabled = false; btn.textContent = 'Generate my link';
+          msg.textContent = err.message; msg.className = 'save-msg err';
+        }
+      });
+      return;
+    }
+    const text = `Check out “${p.title}” on MindShift Books`;
+    const enc = encodeURIComponent;
+    zone.innerHTML = `
+      <div class="link-card light">
+        <div class="label">${ICON.link} Your link for this book</div>
+        <div class="link-row"><div class="link-box" id="linkBox">${escapeHtml(url)}</div>
+          <button type="button" class="copy-btn" id="copyMain">${ICON.copy} Copy</button></div>
+        <div class="share-row">
+          <a class="share-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}">${SHARE_ICON.x}X</a>
+          <a class="share-btn" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(text + ' ' + url)}">${SHARE_ICON.wa}WhatsApp</a>
+          <a class="share-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=${enc(url)}">${SHARE_ICON.fb}Facebook</a>
+          <button type="button" class="share-btn" id="copyShare">${SHARE_ICON.copy}Copy Link</button>
         </div>
-        <div class="earn-tile">
-          <div class="stat-icon">${ICON.checkCircle}</div>
-          <div class="earn-val">₦${nf.format(affiliate.paidOut || 0)}</div>
-          <div class="stat-lbl">Paid out</div>
+      </div>`;
+    const flash = (btn, label, html) => { btn.innerHTML = html; setTimeout(() => { btn.innerHTML = label; }, 1600); };
+    document.getElementById('copyMain').addEventListener('click', async (e) => {
+      const b = e.currentTarget; const ok = await copyText(url);
+      flash(b, `${ICON.copy} Copy`, ok ? `${ICON.check} Copied` : 'Press and hold to copy');
+    });
+    document.getElementById('copyShare').addEventListener('click', async (e) => {
+      const b = e.currentTarget; const ok = await copyText(url);
+      flash(b, `${SHARE_ICON.copy}Copy Link`, ok ? `${ICON.check}Copied` : 'Copy failed');
+    });
+  }
+
+  // ── Analytics ──
+  let analyticsCustom = { from: '', to: '' };
+  function renderAnalytics(rangeKey) {
+    const qs = rangeKey === 'custom' ? `?range=custom&from=${analyticsCustom.from}&to=${analyticsCustom.to}` : `?range=${rangeKey}`;
+    load(() => api('/api/affiliate/analytics' + qs), (d) => {
+      const m = d.metrics, FILTERS = [['7d', '7 Days'], ['30d', '30 Days'], ['90d', '90 Days'], ['all', 'All Time'], ['custom', 'Custom Date']];
+      const maxEarn = Math.max(1, ...d.products.map(p => p.earnings));
+      main.innerHTML = `
+        ${hero('Analytics', 'How your links perform', 'Everything here is tracked per book.')}
+        <div class="chips" id="chips">${FILTERS.map(f => `<button type="button" class="chip ${d.range.key === f[0] ? 'on' : ''}" data-r="${f[0]}">${f[1]}</button>`).join('')}</div>
+        ${d.range.key === 'custom' || rangeKey === 'custom' ? `
+          <div class="custom-range">
+            <div class="field"><label for="cFrom">From</label><input id="cFrom" type="date" value="${escapeHtml(d.range.from)}"></div>
+            <div class="field"><label for="cTo">To</label><input id="cTo" type="date" value="${escapeHtml(d.range.to)}"></div>
+            <button type="button" class="save-btn" id="cApply">Apply</button>
+          </div>` : ''}
+        <div class="metric-grid">
+          <div class="metric"><div class="v">${nf.format(m.totalClicks)}</div><div class="l">Total clicks</div></div>
+          <div class="metric"><div class="v">${nf.format(m.uniqueVisitors)}</div><div class="l">Unique visitors</div></div>
+          <div class="metric"><div class="v">${nf.format(m.bookPurchases)}</div><div class="l">Book purchases</div></div>
+          <div class="metric"><div class="v">${m.conversionRate}%</div><div class="l">Conversion rate</div></div>
+          <div class="metric"><div class="v">${money(m.totalCommission)}</div><div class="l">Total commission</div></div>
+          <div class="metric"><div class="v">${money(m.avgCommissionPerSale)}</div><div class="l">Avg. commission / sale</div></div>
         </div>
-      </div>
-
-      <div class="section" id="funnelSec">
-        <div class="section-eyebrow">${ICON.trend} Performance</div>
-        <h2>Your sales funnel</h2>
-        <div id="funnelWrap"><div class="sk-card" style="margin:18px 0 0"><div class="sk sk-line" style="width:40%;height:12px"></div><div class="sk" style="height:12px;border-radius:99px;margin:12px 0"></div><div class="sk" style="height:12px;width:78%;border-radius:99px;margin:12px 0"></div><div class="sk" style="height:12px;width:46%;border-radius:99px;margin:12px 0 4px"></div></div></div>
-      </div>
-    `;
-
-    loadFunnel(FUNNEL_DAYS);
-
-    document.getElementById('copyBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(link).then(() => {
-        const btn = document.getElementById('copyBtn');
-        btn.innerHTML = `${ICON.check} Copied!`;
-        btn.classList.add('copied');
-        setTimeout(() => { btn.innerHTML = `${ICON.copy} Copy`; btn.classList.remove('copied'); }, 1800);
+        <div class="fn-card blk">
+          <div class="fn-tag">Performance over time</div>
+          ${m.totalClicks || m.bookPurchases ? lineChart(d.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity in this period.</div>`}
+        </div>
+        <div class="fn-card blk">
+          <div class="fn-tag">Product performance</div>
+          ${d.products.length ? d.products.map(p => `
+            <div class="hbar"><div class="hbar-top"><span>${escapeHtml(p.title)}</span><span>${money(p.earnings)}</span></div>
+            <div class="prog" style="margin-top:0"><i style="width:${Math.max(3, Math.round(p.earnings / maxEarn * 100))}%"></i></div></div>`).join('') : `<div class="fn-empty">No book activity in this period.</div>`}
+        </div>
+        <div class="fn-card blk" style="margin-bottom:40px">
+          <div class="fn-tag">By product</div>
+          ${d.products.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Product</th><th>Clicks</th><th>Sales</th><th>Earnings</th></tr></thead><tbody>
+            ${d.products.map(p => `<tr><td title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</td><td>${nf.format(p.clicks)}</td><td>${nf.format(p.sales)}</td><td>${money(p.earnings)}</td></tr>`).join('')}
+          </tbody></table></div>` : `<div class="fn-empty">Nothing to show yet.</div>`}
+        </div>`;
+      document.getElementById('chips').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-r]'); if (!b) return;
+        const r = b.dataset.r;
+        if (r === 'custom') {
+          const today = new Date().toISOString().slice(0, 10);
+          const from = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
+          analyticsCustom = { from, to: today };
+        }
+        renderAnalytics(r);
+      });
+      const apply = document.getElementById('cApply');
+      if (apply) apply.addEventListener('click', () => {
+        analyticsCustom = { from: document.getElementById('cFrom').value, to: document.getElementById('cTo').value };
+        renderAnalytics('custom');
       });
     });
   }
 
-  // ── Sales funnel ──
-  let FUNNEL = null, FUNNEL_DAYS = 30;
-  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function shortDate(iso) {
-    const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
-    return d.getDate() + ' ' + MONTHS[d.getMonth()];
+  // ── Sales + Abandoned checkout ──
+  function salesTabs(active) {
+    return `<div class="tabs"><a href="#sales" data-go="#sales" class="${active === 'sales' ? 'on' : ''}">Sales</a><a href="#abandoned" data-go="#abandoned" class="${active === 'abandoned' ? 'on' : ''}">Abandoned Checkout</a></div>`;
   }
-  const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
-  const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
-  async function loadFunnel(days) {
-    const wrap = document.getElementById('funnelWrap');
-    if (!wrap) return;
-    // Show the last numbers instantly, then refresh quietly in the background.
-    const cacheKey = 'msb_aff_funnel_' + days;
-    const cached = ssGet(cacheKey);
-    if (cached) {
-      try { FUNNEL = JSON.parse(cached); FUNNEL_DAYS = days; renderFunnel(); } catch (_) {}
-    }
-    try {
-      const token = await window.MSBAuth.getIdToken();
-      const r = await fetch('/api/affiliate/funnel?days=' + days, { headers: { Authorization: `Bearer ${token}` } });
-      const j = await r.json();
-      if (!r.ok || !j.funnel) throw new Error(j.error || 'failed');
-      const fresh = JSON.stringify(j);
-      FUNNEL = j; FUNNEL_DAYS = days;
-      if (fresh !== cached) { ssSet(cacheKey, fresh); renderFunnel(); }
-    } catch (e) {
-      if (cached) return;  // keep showing the cached numbers if the refresh fails
-      const w = document.getElementById('funnelWrap');
-      if (w) w.innerHTML = `<div class="empty">We couldn't load your funnel just now. Please refresh in a moment.</div>`;
-    }
+  function renderSales() {
+    load(() => api('/api/affiliate/sales'), (d) => {
+      main.innerHTML = `
+        ${hero('Sales', 'Your book sales', 'Purchases of a book through your link for that book.')}
+        ${salesTabs('sales')}
+        <div class="blk" style="margin-bottom:40px">
+        ${d.sales.length ? d.sales.map(s => `
+          <div class="fn-card" style="margin:12px 0 0">
+            <div class="rec-top"><div class="rec-title">${escapeHtml(s.book)}</div>${pill(s.status)}</div>
+            <div class="rec-sub">${fmtDate(s.date)} · Order ${escapeHtml(s.reference)}</div>
+            <div class="rec-top" style="margin-top:12px">
+              <div class="rec-sub" style="margin:0">Sale ${money(s.saleAmount)} · ${pct(s.rate)}</div>
+              <div class="rec-amt ${s.status === 'Refunded' || s.status === 'Cancelled' ? 'neg' : ''}" style="${s.status === 'Refunded' || s.status === 'Cancelled' ? 'text-decoration:line-through;opacity:.7' : ''}">${money(s.commission)}</div>
+            </div>
+            ${s.status === 'Pending' && s.availableOn ? `<div class="rec-sub">Confirms around ${fmtDate(s.availableOn)}</div>` : ''}
+          </div>`).join('') : empty('No sales yet. Share a book link from <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:800">Products</a>.')}
+        </div>`;
+    });
   }
-  function funnelHint(f) {
-    if (f.clicks === 0) return 'Share your link to start filling this funnel. Every click on it is counted.';
-    if (f.signups === 0) return 'People are clicking your link but not creating an account yet. Tell them what they get: free ebooks and a ₦2,000 voucher on their first book.';
-    if (f.buyers === 0) return `You've brought in ${nf.format(f.signups)} reader${f.signups === 1 ? '' : 's'}. Remind them they can use their voucher on their first book. That is when your earnings start.`;
-    return `${nf.format(f.buyers)} of the readers you brought in have bought a book. Keep sharing. Your best week is the one you post consistently.`;
-  }
-  function renderFunnel() {
-    const wrap = document.getElementById('funnelWrap');
-    if (!wrap || !FUNNEL) return;
-    const f = FUNNEL.funnel, p = FUNNEL.period;
-    const max = Math.max(f.clicks, f.signups, f.buyers, 1);
-    const w = n => n > 0 ? Math.max(5, Math.round((n / max) * 100)) : 0;
-    const rate = v => v === null ? '' : `<span class="fn-rate">${v}%</span>`;
-    const steps = `
-      <div class="fn-card">
-        <div class="fn-tag">All time</div>
-        <div class="fn-step"><div class="fn-top"><span class="fn-lbl">Link clicks</span><span class="fn-val">${nf.format(f.clicks)}</span></div>
-          <div class="fn-track"><div class="fn-bar" style="width:${w(f.clicks)}%"></div></div></div>
-        <div class="fn-step"><div class="fn-top"><span class="fn-lbl">Signed up</span><span class="fn-val">${nf.format(f.signups)}</span></div>
-          <div class="fn-track"><div class="fn-bar" style="width:${w(f.signups)}%"></div></div>${f.clickToSignup === null ? '' : `<span class="fn-rate">${f.clickToSignup}% of clicks</span>`}</div>
-        <div class="fn-step"><div class="fn-top"><span class="fn-lbl">Bought a book</span><span class="fn-val">${nf.format(f.buyers)}</span></div>
-          <div class="fn-track"><div class="fn-bar" style="width:${w(f.buyers)}%"></div></div>${f.signupToBuyer === null ? '' : `<span class="fn-rate">${f.signupToBuyer}% of sign-ups</span>`}</div>
-        <div class="fn-hint">${escapeHtml(funnelHint(f))}</div>
-      </div>`;
-
-    // Daily earnings chart
-    const daily = p.daily; const maxE = Math.max(...daily.map(d => d.earned), 1);
-    const n = daily.length, W = 300, H = 96, gap = n > 45 ? 1 : 3, bw = (W - gap * (n - 1)) / n;
-    const bars = daily.map((d, i) => {
-      const h = d.earned > 0 ? Math.max(4, Math.round((d.earned / maxE) * (H - 6))) : 2;
-      return `<rect x="${(i * (bw + gap)).toFixed(2)}" y="${H - h}" width="${bw.toFixed(2)}" height="${h}" rx="${Math.min(3, bw / 2).toFixed(1)}" fill="${d.earned > 0 ? 'url(#fnGrad)' : 'currentColor'}" opacity="${d.earned > 0 ? 1 : .12}"><title>${shortDate(d.d)}: ₦${nf.format(d.earned)}</title></rect>`;
-    }).join('');
-    const chart = p.sales === 0
-      ? `<div class="fn-empty">No sales in the last ${p.days} days yet. Share your link and your first one will show up here.</div>`
-      : `<svg class="fn-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Earnings per day">
-           <defs><linearGradient id="fnGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f46e5"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>${bars}</svg>
-         <div class="fn-axis"><span>${shortDate(daily[0].d)}</span><span>${shortDate(daily[daily.length - 1].d)}</span></div>`;
-    const seg = [7, 30, 90].map(d => `<button type="button" data-days="${d}" class="${d === p.days ? 'on' : ''}">${d} days</button>`).join('');
-    const period = `
-      <div class="fn-card">
-        <div class="fn-seg" id="fnSeg">${seg}</div>
-        <div class="fn-figs"><div class="fn-fig"><b>₦${nf.format(p.earned)}</b><span>earned</span></div><div class="fn-fig"><b>${nf.format(p.sales)}</b><span>${p.sales === 1 ? 'book sold' : 'books sold'}</span></div></div>
-        ${chart}
-      </div>`;
-
-    const top = FUNNEL.topBooks.length ? `
-      <div class="fn-card"><div class="fn-tag">Best sellers, last ${p.days} days</div><div class="fn-list">` +
-      FUNNEL.topBooks.map((b, i) => `
-        <div class="fn-row"><div class="fn-rank">${i + 1}</div>
-          ${b.coverUrl ? `<img class="fn-cover" src="${escapeHtml(b.coverUrl)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
-          <div class="fn-info"><div class="fn-name">${escapeHtml(b.title)}</div></div>
-          <div class="fn-pill">${nf.format(b.units)} sold</div></div>`).join('') + `</div></div>` : '';
-
-    const recent = FUNNEL.recent.length ? `
-      <div class="fn-card"><div class="fn-tag">Recent sales</div><div class="fn-list">` +
-      FUNNEL.recent.map(r => `
-        <div class="fn-row"><div class="fn-info"><div class="fn-name">${escapeHtml(r.titles.join(', ') || 'A book')}</div><div class="fn-sub">${shortDate(r.at)}</div></div>
-          <div class="fn-plus">+₦${nf.format(r.commission)}</div></div>`).join('') + `</div></div>` : '';
-
-    wrap.innerHTML = steps + period + top + recent;
-    document.getElementById('fnSeg').addEventListener('click', e => {
-      const b = e.target.closest('button[data-days]'); if (!b) return;
-      const d = Number(b.dataset.days); if (d === FUNNEL_DAYS) return;
-      loadFunnel(d);
+  function renderAbandoned() {
+    load(() => api('/api/affiliate/abandoned'), (d) => {
+      main.innerHTML = `
+        ${hero('Abandoned Checkout', 'Started, not finished', 'People who began checking out a book from your link but didn’t complete the purchase.')}
+        ${salesTabs('abandoned')}
+        <div class="blk" style="margin-bottom:12px">
+        ${d.checkouts.length ? d.checkouts.map(c => `
+          <div class="fn-card" style="margin:12px 0 0">
+            <div class="rec-top"><div class="rec-title">${escapeHtml(c.product)}</div>${pill(c.status)}</div>
+            <div class="rec-sub">Started ${fmtDateTime(c.startedAt)}</div>
+            <div class="rec-top" style="margin-top:10px"><div class="rec-sub" style="margin:0">Amount</div><div class="rec-title" style="font-weight:900">${money(c.amount)}</div></div>
+          </div>`).join('') : empty('No abandoned checkouts. 🎉')}
+        </div>
+        <div class="note" style="margin-bottom:40px">For privacy, customer details are never shown here.</div>`;
     });
   }
 
-  // ── My Account view ──
-  // The Account view only shows the current bank details. Changing them happens
-  // in a separate full-screen flow (see openBankFlow below): verify code → new
-  // details → done.
+  // ── Wallet ──
+  function renderWallet() {
+    load(() => api('/api/affiliate/wallet'), (d) => {
+      const w = d.wallet;
+      const reason = !d.hasBank ? 'Add your bank details in Payout Settings to withdraw.'
+        : w.queuedPayout > 0 ? `${money(w.queuedPayout)} is already queued for payout.`
+        : w.canWithdraw ? '' : `${money(w.remainingToMinimum)} more to reach the ${money(w.minPayout)} minimum.`;
+      main.innerHTML = `
+        ${hero('Wallet', 'Your earnings', 'Commission becomes available once a sale is confirmed.')}
+        <div class="bal-card" style="cursor:default">
+          <div class="bal-top"><div class="bal-ico">${ICON.wallet}</div>
+            <div class="bal-info"><div class="bal-lbl">Available balance</div><div class="bal-val">${money(w.availableBalance)}</div></div></div>
+          <div class="bal-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: w.availableBalance, pendingPayout: w.queuedPayout }))}</div>
+          <div class="prog"><i style="width:${Math.round(Math.min(1, w.availableBalance / w.minPayout) * 100)}%"></i></div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><div class="v">${money(w.pendingCommission)}</div><div class="l">Pending commission</div></div>
+          <div class="metric"><div class="v">${money(w.totalEarned)}</div><div class="l">Total earned</div></div>
+          <div class="metric"><div class="v">${money(w.totalPaidOut)}</div><div class="l">Total paid out</div></div>
+          <div class="metric"><div class="v">${money(w.minPayout)}</div><div class="l">Minimum payout</div></div>
+        </div>
+        <div class="blk">
+          <button type="button" class="save-btn" id="wdBtn" style="margin:0" ${w.canWithdraw ? '' : 'disabled'}>Withdraw ${w.canWithdraw ? money(w.availableBalance) : ''}</button>
+          ${reason ? `<div class="note" style="margin:10px 0 0">${escapeHtml(reason)}</div>` : ''}
+          <div class="save-msg" id="wdMsg"></div>
+        </div>
+        <div class="qa-row" style="margin-bottom:40px">
+          <a class="qa" href="#payouts" data-go="#payouts">Payouts</a>
+          <a class="qa" href="#upcoming" data-go="#upcoming">Upcoming Payout</a>
+          <a class="qa" href="#settings" data-go="#settings">Payout Settings</a>
+        </div>`;
+      const btn = document.getElementById('wdBtn');
+      if (w.canWithdraw) btn.addEventListener('click', async () => {
+        if (!confirm(`Request a payout of ${money(w.availableBalance)} to your saved bank account?`)) return;
+        const msg = document.getElementById('wdMsg');
+        btn.disabled = true; btn.textContent = 'Requesting…'; msg.className = 'save-msg';
+        try {
+          const r = await api('/api/affiliate/withdraw', { method: 'POST', body: {} });
+          AFFILIATE.pendingPayout = (AFFILIATE.pendingPayout || 0) + r.amount;
+          go('#payouts');
+        } catch (err) {
+          btn.disabled = false; btn.textContent = 'Withdraw ' + money(w.availableBalance);
+          msg.textContent = err.message; msg.className = 'save-msg err';
+        }
+      });
+    });
+  }
 
-  function renderAccountView() {
-    const affiliate = AFFILIATE;
-    const locked = (affiliate.pendingPayout || 0) > 0;
+  // ── Payouts ──
+  function renderPayouts() {
+    load(() => api('/api/affiliate/payouts'), (d) => {
+      main.innerHTML = `
+        ${hero('Payouts', 'Payout history', 'Every payout sent (or on its way) to your bank account.')}
+        <div class="fn-card blk" style="margin-bottom:40px">
+          ${d.payouts.length ? d.payouts.map(p => `
+            <div class="rec"><div class="rec-top"><div class="rec-title" style="font-size:1rem">${money(p.amount)}</div>${pill(p.status)}</div>
+            <div class="rec-sub">${fmtDate(p.paidAt || p.createdAt)} · ${escapeHtml(p.method)}<br>Reference ${escapeHtml(p.reference)}</div></div>`).join('') : `<div class="fn-empty">No payouts yet. They’ll show up here once you reach the minimum.</div>`}
+        </div>`;
+    });
+  }
 
+  // ── Upcoming payout ──
+  function renderUpcoming() {
+    load(() => api('/api/affiliate/upcoming-payout'), (u) => {
+      main.innerHTML = `
+        ${hero('Upcoming Payout', 'What’s coming next', 'Confirmed commission is paid out once you reach the minimum.')}
+        <div class="bal-card" style="cursor:default">
+          <div class="bal-top"><div class="bal-ico">${ICON.wallet}</div>
+            <div class="bal-info"><div class="bal-lbl">Next payout amount</div><div class="bal-val">${money(u.nextPayoutAmount)}</div></div></div>
+          <div class="bal-note">Payout date: <b>${fmtDate(u.nextPayoutDate + 'T00:00:00Z')}</b> · Minimum payout: <b>${money(u.minPayout)}</b></div>
+        </div>
+        <div class="fn-card blk">
+          <div class="fn-tag">Breakdown</div>
+          <div class="profile-row"><span class="p-k">Confirmed commissions</span><span class="p-v">${money(u.confirmedCommissions)}</span></div>
+          <div class="profile-row"><span class="p-k">Pending commissions</span><span class="p-v">${money(u.pendingCommissions)}</span></div>
+          ${u.queuedPayout > 0 ? `<div class="profile-row"><span class="p-k">Already queued</span><span class="p-v">${money(u.queuedPayout)}</span></div>` : ''}
+          <div class="profile-row"><span class="p-k">Payout amount</span><span class="p-v">${money(u.payoutAmount)}</span></div>
+        </div>
+        <div class="fn-card blk">
+          <div class="fn-tag">Progress to minimum</div>
+          <div class="fn-top"><span class="fn-lbl">${money(u.confirmedCommissions)} of ${money(u.minPayout)}</span><span class="fn-val">${Math.round(u.progress * 100)}%</span></div>
+          <div class="prog" style="margin-top:0"><i style="width:${Math.round(u.progress * 100)}%"></i></div>
+          <div class="rec-sub" style="margin-top:10px">${u.remainingToMinimum > 0 ? `${money(u.remainingToMinimum)} more to go.` : 'You’ve reached the minimum.'}</div>
+        </div>
+        <div class="fn-card blk" style="margin-bottom:40px">
+          <div class="fn-tag">Pending commissions</div>
+          ${u.pendingItems.length ? u.pendingItems.map(i => `
+            <div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(i.book)}</div><div class="rec-amt">${money(i.amount)}</div></div>
+            <div class="rec-sub">Confirms around ${fmtDate(i.availableOn)}</div></div>`).join('') : `<div class="fn-empty">No pending commissions. New sales wait about ${u.holdDays} days before they’re confirmed.</div>`}
+        </div>`;
+    });
+  }
+
+  // ── Payout Settings ──
+  function renderSettingsView() {
+    const a = AFFILIATE;
+    const locked = (a.pendingPayout || 0) > 0;
     main.innerHTML = `
-      <div class="hero">
-        <span class="eyebrow">${ICON.spark} My account</span>
-        <h1>Your affiliate profile</h1>
-        <div class="sub">Keep your payout bank details up to date — this is where your Monday transfers go.</div>
-      </div>
-
+      ${hero('Payout Settings', 'Where your money goes', 'Keep your details up to date — payouts are sent to this bank account.')}
       <div class="card" style="margin-top:20px;">
-        <div class="card-title">${ICON.idcard} Profile</div>
-        <div class="profile-row"><span class="p-k">Name</span><span class="p-v">${escapeHtml(affiliate.name || '')}</span></div>
-        <div class="profile-row"><span class="p-k">Referral code</span><span class="p-v">${escapeHtml(affiliate.code || '')}</span></div>
-        <div class="profile-row"><span class="p-k">Platform</span><span class="p-v">${escapeHtml(affiliate.platform || '—')}</span></div>
-        ${affiliate.phone ? `<div class="profile-row"><span class="p-k">Phone</span><span class="p-v">${escapeHtml(affiliate.phone)}</span></div>` : ''}
+        <div class="card-title">${ICON.idcard} Account information</div>
+        <div class="profile-row"><span class="p-k">Full name</span><span class="p-v">${escapeHtml(a.name || '')}</span></div>
+        <div class="profile-row"><span class="p-k">Email</span><span class="p-v">${escapeHtml(a.email || '—')}</span></div>
+        <div class="profile-row"><span class="p-k">Phone number</span><span class="p-v" id="phoneVal">${escapeHtml(a.phone || '—')}</span></div>
       </div>
-
-      <div class="card" id="bankCard">
-        <div class="card-title">${ICON.bank} Bank account details</div>
-        ${locked ? `<div class="save-msg err" style="display:block;margin-bottom:14px;">You have a payout of ₦${nf.format(affiliate.pendingPayout)} queued for this Monday, so these details are locked until it's paid out — you'll be able to edit them right after.</div>` : ''}
+      <div class="card" id="bankCard" style="margin-bottom:40px">
+        <div class="card-title">${ICON.bank} Payment method · Bank account</div>
+        ${locked ? `<div class="save-msg err" style="display:block;margin-bottom:14px;">You have a payout of ${money(a.pendingPayout)} queued, so these details are locked until it’s paid out — you’ll be able to change them right after.</div>` : ''}
         <div id="bankCardBody"></div>
-      </div>
-    `;
-
+      </div>`;
     renderBankView();
   }
 
@@ -666,7 +1048,7 @@ a.browse:hover svg{transform:translateX(2px);}
       <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
-      <button type="button" class="save-btn" id="bankUpdateBtn" style="margin-top:16px;" ${locked ? 'disabled' : ''}>Update bank details</button>
+      <button type="button" class="save-btn" id="bankUpdateBtn" style="margin-top:16px;" ${locked ? 'disabled' : ''}>Update payout details</button>
       <div class="save-msg" id="bankViewMsg"></div>
     `;
     if (locked) return;
@@ -877,8 +1259,8 @@ a.browse:hover svg{transform:translateX(2px);}
     const bank = AFFILIATE.bank || {};
     bfFrame(2, `
       <div class="bf-ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3" y1="21" x2="21" y2="21"/></svg></div>
-      <h2>Your new bank details</h2>
-      <div class="bf-sub">Code verified. Enter the account your Monday payouts should go to.</div>
+      <h2>Update your payout details</h2>
+      <div class="bf-sub">Code verified. Enter the account your payouts should go to.</div>
       <form id="bfForm" novalidate>
         <div class="field">
           <label for="bfBankName">Bank name</label>
@@ -892,8 +1274,12 @@ a.browse:hover svg{transform:translateX(2px);}
           <label for="bfAccNum">Account number</label>
           <input id="bfAccNum" type="text" inputmode="numeric" maxlength="10" value="${escapeHtml(bank.accountNumber || '')}" placeholder="10 digits" autocomplete="off" required>
         </div>
+        <div class="field">
+          <label for="bfPhone">Phone number</label>
+          <input id="bfPhone" type="tel" value="${escapeHtml(AFFILIATE.phone || '')}" placeholder="e.g. 0801 234 5678" autocomplete="tel">
+        </div>
         <div class="save-msg" id="bfSaveMsg"></div>
-        <button type="submit" class="save-btn" id="bfSaveBtn">Save bank details</button>
+        <button type="submit" class="save-btn" id="bfSaveBtn">Save changes</button>
       </form>
     `);
 
@@ -907,7 +1293,8 @@ a.browse:hover svg{transform:translateX(2px);}
       const payload = {
         bankName: document.getElementById('bfBankName').value.trim(),
         accountName: document.getElementById('bfAccName').value.trim(),
-        accountNumber: document.getElementById('bfAccNum').value.trim()
+        accountNumber: document.getElementById('bfAccNum').value.trim(),
+        phone: document.getElementById('bfPhone').value.trim()
       };
       saveMsg.className = 'save-msg';
       if (!payload.bankName || !payload.accountName || !payload.accountNumber) {
@@ -931,12 +1318,13 @@ a.browse:hover svg{transform:translateX(2px);}
           throw new Error(r.data.error || 'Could not save your bank details.');
         }
         AFFILIATE.bank = r.data.bank;
+        if (r.data.phone) AFFILIATE.phone = r.data.phone;
         bfDone();
       } catch (err) {
         saveMsg.textContent = err.message;
         saveMsg.className = 'save-msg err';
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save bank details';
+        saveBtn.textContent = 'Save changes';
       }
     });
   }
@@ -946,38 +1334,29 @@ a.browse:hover svg{transform:translateX(2px);}
     const bank = AFFILIATE.bank || {};
     bfFrame(3, `
       <div class="bf-ico ok"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>
-      <h2>Bank details updated</h2>
-      <div class="bf-sub">Your next Monday payout will go to this account.</div>
+      <h2>Details updated</h2>
+      <div class="bf-sub">Your next payout will go to this account.</div>
       <div class="bf-sum">
         <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
         <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
         <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
+        <div class="profile-row"><span class="p-k">Phone number</span><span class="p-v">${escapeHtml(AFFILIATE.phone || '—')}</span></div>
       </div>
       <button type="button" class="save-btn" id="bfDoneBtn">Done</button>
     `);
     document.getElementById('bfDoneBtn').addEventListener('click', closeBankFlow);
   }
 
-  // First paint: if we've loaded this dashboard in this tab before, show it instantly
-  // from the saved copy, then refresh it quietly once we're signed in.
+  // The saved copy is only used to spot a different person signing in on the same tab.
   const ME_KEY = 'msb_aff_me';
-  const wantedView = new URLSearchParams(window.location.search).get('view') === 'account' ? 'account' : 'overview';
   let cachedMe = null, cachedRaw = ssGet(ME_KEY);
-  if (cachedRaw) {
-    try {
-      cachedMe = JSON.parse(cachedRaw);
-      if (cachedMe && cachedMe.affiliate) {
-        AFFILIATE = cachedMe.affiliate;
-        REFERRED = cachedMe.referred || [];
-        setView(wantedView);
-      } else { cachedMe = null; }
-    } catch (_) { cachedMe = null; }
-  }
+  if (cachedRaw) { try { cachedMe = JSON.parse(cachedRaw); } catch (_) { cachedMe = null; } }
+  let routedOnce = false;
 
   function clearAffCache() {
     try {
       sessionStorage.removeItem(ME_KEY);
-      Object.keys(sessionStorage).filter(k => k.indexOf('msb_aff_funnel_') === 0).forEach(k => sessionStorage.removeItem(k));
+      
     } catch (_) {}
   }
 
@@ -1003,16 +1382,13 @@ a.browse:hover svg{transform:translateX(2px);}
         window.location.href = '/affiliate';
         return;
       }
-      const payload = JSON.stringify({ uid: user.uid, affiliate: meData.affiliate, referred: meData.referred || [] });
+      const payload = JSON.stringify({ uid: user.uid, affiliate: meData.affiliate });
       AFFILIATE = meData.affiliate;
-      REFERRED = meData.referred || [];
       ssSet(ME_KEY, payload);
       // Lets the storefront skip counting this affiliate's own visits to their link.
       try { if (AFFILIATE.code) localStorage.setItem('msb_own_aff_code', AFFILIATE.code); } catch (_) {}
       // Only redraw if something actually changed (and never under the bank flow).
-      if (payload !== cachedRaw && !bankFlowEl) {
-        setView(cachedMe ? currentView : wantedView);
-      }
+      if (!bankFlowEl && !routedOnce) { routedOnce = true; route(); }
     } catch (e) {
       if (!cachedMe) main.innerHTML = `<div class="empty">Could not load your dashboard. Please refresh the page.</div>`;
     }

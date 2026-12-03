@@ -19,74 +19,67 @@
   if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
   const auth = firebase.auth();
 
-  // ---------------- Affiliate referral capture ----------------
-  // Runs on every page that loads auth.js (i.e. almost every page on the
-  // site), so a shared link like mindshiftbooks.shop/?ref=CODE is caught no
-  // matter which page it points to. "Last click wins" — if someone clicks
-  // two different affiliates' links before signing up, the most recent one
-  // gets credit. No expiry: the code is remembered until they actually sign
-  // up, however long that takes — someone browsing today and signing up
-  // next month still credits correctly. Attribution itself only actually
-  // happens once, server-side, the moment the account is first created (see
-  // referralFields in /api/account/init) — this is just capturing and
-  // remembering the code until that moment.
-  const AFF_STORAGE_KEY = 'msb_aff_ref';
+  // ---------------- Affiliate link capture (product-specific) ----------------
+  // An affiliate link looks like /review?id=<book>&aff=<linkId>. It belongs to ONE affiliate and ONE
+  // book: we record the click on the server, then remember (per book) which click led here, so the
+  // checkout can send it along. Nothing here ties a *person* to an affiliate — there is no sign-up
+  // attribution and no permanent ownership. A later click on the same book replaces the earlier one
+  // ("last click wins"); a click on Book A never credits a purchase of Book B. The server re-checks
+  // every claim at checkout (same book, attribution window, active affiliate).
+  const AFF_ATTR_KEY = 'msb_aff_attr_v2';
+  try { localStorage.removeItem('msb_aff_ref'); } catch (e) {}   // old permanent-referral key: retired
 
-  function storePendingAffCode(code) {
+  function readAffAttr() {
     try {
-      localStorage.setItem(AFF_STORAGE_KEY, JSON.stringify({ code }));
-    } catch (e) {}
+      const o = JSON.parse(localStorage.getItem(AFF_ATTR_KEY) || '{}');
+      return (o && typeof o === 'object') ? o : {};
+    } catch (e) { return {}; }
   }
-
-  function getPendingAffCode() {
+  function writeAffAttr(o) {
+    try { localStorage.setItem(AFF_ATTR_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  function getVisitorId() {
     try {
-      const raw = localStorage.getItem(AFF_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.code) {
-        localStorage.removeItem(AFF_STORAGE_KEY);
-        return null;
+      let vid = localStorage.getItem('msb_vid');
+      if (!vid) {
+        const a = new Uint8Array(12);
+        (window.crypto || window.msCrypto).getRandomValues(a);
+        vid = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('msb_vid', vid);
       }
-      return parsed.code;
+      return vid;
     } catch (e) { return null; }
   }
 
-  (function captureAffCodeFromUrl() {
+  (function captureAffLinkFromUrl() {
     try {
-      const params = new URLSearchParams(window.location.search);
-      const raw = params.get('ref');
-      if (!raw) return;
-      const code = raw.trim().toUpperCase().slice(0, 40);
-      if (!code) return;
-      storePendingAffCode(code);   // attribution is always kept; only the *click count* is filtered below
-
-      // Count a click once per browser, per affiliate, per day — reloads and extra
-      // tabs don't add more — and never count the affiliate's own visits.
-      try { if (localStorage.getItem('msb_own_aff_code') === code) return; } catch (e) {}
-      try {
-        const today = new Date().toISOString().slice(0, 10);
-        const clickKey = 'msb_aff_click_' + code;
-        if (localStorage.getItem(clickKey) === today) return;
-        localStorage.setItem(clickKey, today);
-      } catch (e) {}
-      let vid = null;
-      try {
-        vid = localStorage.getItem('msb_vid');
-        if (!vid) {
-          const a = new Uint8Array(12);
-          (window.crypto || window.msCrypto).getRandomValues(a);
-          vid = Array.from(a, b => b.toString(16).padStart(2, '0')).join('');
-          localStorage.setItem('msb_vid', vid);
-        }
-      } catch (e) { vid = null; }
-      const payload = JSON.stringify({ type: 'affiliate_click', path: window.location.pathname, affCode: code, vid: vid || undefined });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
-      } else {
-        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
-      }
+      const linkId = (new URLSearchParams(window.location.search).get('aff') || '').trim();
+      if (!/^[A-Za-z0-9_-]{6,32}$/.test(linkId)) return;
+      fetch('/api/aff/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ linkId, vid: getVisitorId() || undefined }),
+        keepalive: true
+      }).then(r => r.json()).then(d => {
+        if (!d || !d.ok || !d.clickId || !d.productId) return;
+        const m = readAffAttr();
+        m[d.productId] = { linkId, clickId: d.clickId, ts: Date.now() };
+        writeAffAttr(m);
+      }).catch(() => {});
     } catch (e) {}
   })();
+
+  // Used by the cart/checkout: the stored click (if any) for each book in the cart.
+  window.MSBAffiliate = {
+    getAttribution(productIds) {
+      const m = readAffAttr();
+      const cutoff = Date.now() - 400 * 86400000;   // housekeeping only; the real window is enforced server-side
+      return (productIds || []).map(id => {
+        const a = m[id];
+        return (a && a.ts > cutoff) ? { productId: id, linkId: a.linkId, clickId: a.clickId } : null;
+      }).filter(Boolean);
+    }
+  };
 
   // In-flight/completed guard. accountInitPromise is set *synchronously* the
   // moment a call starts (not after it resolves), so a second call arriving
@@ -110,17 +103,12 @@
     accountInitPromise = (async () => {
       try {
         const token = await auth.currentUser.getIdToken();
-        const affCode = getPendingAffCode();
         const res = await fetch('/api/account/init', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-          body: JSON.stringify({ name: name || null, username: username || null, affCode: affCode || null })
+          body: JSON.stringify({ name: name || null, username: username || null })
         });
         lastAccountInit = res.ok ? await res.json().catch(() => null) : null;
-        // Sent once — whether or not it actually applied (it only applies to
-        // a genuinely brand-new account server-side), there's no reason to
-        // keep resending it on every later sign-in.
-        if (affCode) { try { localStorage.removeItem(AFF_STORAGE_KEY); } catch (e) {} }
       } catch (e) {
         // non-fatal — account page will retry on load. Clear the lock so a
         // genuine retry isn't permanently blocked by a failed attempt.
@@ -567,8 +555,6 @@
     sendResetEmail,
     verifyResetCode,
     completeReset,
-    getPendingAffCode,
-    storePendingAffCode,
     friendlyAuthError,
     redirectAfterAuth,
     getReturnTo,
