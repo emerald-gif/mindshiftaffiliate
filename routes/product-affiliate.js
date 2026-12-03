@@ -31,12 +31,22 @@ const tsMs = t => (t && t.toMillis ? t.toMillis() : 0);
 const tsIso = t => (t && t.toDate ? t.toDate().toISOString() : null);
 const clamp0 = n => Math.max(0, Number(n) || 0);
 
+// The dashboard fires several requests at once; share one lookup between them for a few seconds.
+const affCache = new Map();
 async function loadAffiliate(req, res) {
   if (!db) { res.status(500).json({ error: 'Database unavailable' }); return null; }
-  const q = await db.collection('affiliates').where('uid', '==', req.uid).limit(1).get();
-  if (q.empty) { res.status(404).json({ error: 'You are not registered as an affiliate.' }); return null; }
-  const doc = q.docs[0];
-  return { ref: doc.ref, code: doc.id, data: doc.data() };
+  const hit = affCache.get(req.uid);
+  if (hit && Date.now() - hit.at < 5000) return hit.promise;
+  const promise = (async () => {
+    const q = await db.collection('affiliates').where('uid', '==', req.uid).limit(1).get();
+    if (q.empty) return null;
+    const doc = q.docs[0];
+    return { ref: doc.ref, code: doc.id, data: doc.data() };
+  })();
+  affCache.set(req.uid, { at: Date.now(), promise });
+  const me = await promise;
+  if (!me) { affCache.delete(req.uid); res.status(404).json({ error: 'You are not registered as an affiliate.' }); return null; }
+  return me;
 }
 
 function wrap(handler, failMsg) {
@@ -173,8 +183,7 @@ const rate = (sales, clicks) => (clicks > 0 ? Math.min(100, Math.round((sales / 
 // ── Products ───────────────────────────────────────────────────────────────
 router.get('/api/affiliate/products', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
-  const catalog = await getCatalog();
-  const links = await db.collection('affiliateLinks').where('affiliateCode', '==', me.code).get();
+  const [catalog, links] = await Promise.all([getCatalog(), db.collection('affiliateLinks').where('affiliateCode', '==', me.code).get()]);
   const byProduct = {};
   links.forEach(d => { byProduct[d.data().productId] = { linkId: d.id, ...d.data() }; });
   const suspended = isSuspended(me.data);
