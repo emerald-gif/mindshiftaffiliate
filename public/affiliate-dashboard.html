@@ -372,6 +372,13 @@ a.browse:hover svg{transform:translateX(2px);}
 .err-box{margin:30px 22px;padding:22px 18px;border:1px solid var(--c-line,#f1f5f9);border-radius:18px;text-align:center;color:var(--c-sub2,#64748b);font-size:.88rem;line-height:1.5;}
 .err-box button{margin-top:12px;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;background:var(--c-bg2,#f1f5f9);color:var(--primary);cursor:pointer;}
 .back-link{display:inline-flex;align-items:center;gap:4px;margin:18px 22px 0;font-size:.82rem;font-weight:800;color:var(--indigo);text-decoration:none;}
+
+.susp-banner{margin:18px 22px 0;padding:16px 18px;border-radius:18px;border:1px solid rgba(220,38,38,.35);background:rgba(220,38,38,.08);}
+.susp-banner b{display:block;font-size:1rem;color:#b91c1c;margin-bottom:6px;}
+[data-theme="dark"] .susp-banner b{color:#f87171;}
+.susp-banner p{margin:0 0 12px;font-size:.86rem;line-height:1.55;color:var(--c-sub2,#64748b);}
+.susp-banner a{display:inline-block;padding:9px 16px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:.82rem;text-decoration:none;}
+.save-btn.off{opacity:.55;pointer-events:none;}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -545,6 +552,21 @@ a.browse:hover svg{transform:translateX(2px);}
   const pillClass = (s) => String(s || '').toLowerCase().replace(/\s+/g, '-');
   const pill = (s) => `<span class="pill ${pillClass(s)}">${escapeHtml(s)}</span>`;
 
+  // ── Suspension: shown on every screen, and every action that earns / moves money is disabled ──
+  const isSuspended = () => !!(AFFILIATE && (AFFILIATE.status || 'active') !== 'active');
+  const SUPPORT_EMAIL = 'contact@mindshiftbooks.shop';
+  function suspendedBanner() {
+    return `<div class="susp-banner" id="suspBanner" role="alert"><b>Your affiliate account is suspended</b>
+      <p>While it’s suspended you can’t promote books, create or copy links, or withdraw, and new sales won’t earn commission. Your earnings history and balance are safe. If you think this is a mistake, please reach out to us.</p>
+      <a href="mailto:${SUPPORT_EMAIL}?subject=Affiliate%20account%20suspended">Contact support</a></div>`;
+  }
+  // Called after every screen paints.
+  function decorate() {
+    if (!isSuspended()) return;
+    if (!document.getElementById('suspBanner')) main.insertAdjacentHTML('afterbegin', suspendedBanner());
+    main.querySelectorAll('.qa.primary').forEach(el => el.remove());
+  }
+
   async function api(path, opts) {
     opts = opts || {};
     const token = await window.MSBAuth.getIdToken();
@@ -552,7 +574,12 @@ a.browse:hover svg{transform:translateX(2px);}
     if (opts.body) headers['Content-Type'] = 'application/json';
     const res = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { const e = new Error(data.error || 'Something went wrong. Please try again.'); e.status = res.status; throw e; }
+    if (!res.ok) {
+      const e = new Error(data.error || 'Something went wrong. Please try again.'); e.status = res.status;
+      // The server is the source of truth: if it says suspended, reflect that immediately.
+      if (res.status === 403 && data.code === 'suspended' && AFFILIATE && !isSuspended()) { AFFILIATE.status = 'suspended'; setTimeout(route, 0); }
+      throw e;
+    }
     return data;
   }
 
@@ -583,7 +610,9 @@ a.browse:hover svg{transform:translateX(2px);}
     try {
       const data = await fn();
       if (my !== renderToken) return;
+      if (data && data.suspended && AFFILIATE) AFFILIATE.status = 'suspended';
       paint(data);
+      decorate();
     } catch (err) {
       if (my !== renderToken) return;
       showError(err, () => load(fn, paint));
@@ -732,7 +761,7 @@ a.browse:hover svg{transform:translateX(2px);}
         </div>
       </div>
       <div class="pc-earn"><span class="tag">${pct(p.commissionRate)} commission</span><span class="tag green">≈ ${money(p.commissionPerSale)} per sale</span></div>
-      <button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">Promote Book</button>
+      ${isSuspended() ? `<button type="button" class="save-btn off" disabled style="margin:0">Unavailable while suspended</button>` : `<button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">Promote Book</button>`}
     </div>`;
   }
   function renderProducts() {
@@ -782,12 +811,18 @@ a.browse:hover svg{transform:translateX(2px);}
         <div id="linkZone"></div>
         <div class="note">Your link takes people straight to this book’s page. You earn only when this book is bought through your link — if they return to the same book within ${windowDays} days, your link still counts. Commission on other books isn’t included, and customers aren’t permanently tied to you.</div>
         <div style="height:40px"></div>`;
+      if (PRODUCTS_CACHE.suspended && AFFILIATE) AFFILIATE.status = 'suspended';
       paintLinkZone(p, p.link);
+      decorate();
     } catch (err) { if (my === renderToken) showError(err, () => renderPromote(productId)); }
   }
   function paintLinkZone(p, url) {
     const zone = document.getElementById('linkZone');
     if (!zone) return;
+    if (isSuspended()) {
+      zone.innerHTML = `<div class="blk"><button type="button" class="save-btn off" disabled style="margin:0">Links are unavailable while suspended</button></div>`;
+      return;
+    }
     if (!url) {
       zone.innerHTML = `<div class="blk"><button type="button" class="save-btn" id="genBtn" style="margin:0">Generate my link</button><div class="save-msg" id="genMsg"></div></div>`;
       document.getElementById('genBtn').addEventListener('click', async () => {
@@ -931,7 +966,7 @@ a.browse:hover svg{transform:translateX(2px);}
   function renderWallet() {
     load(() => api('/api/affiliate/wallet'), (d) => {
       const w = d.wallet;
-      const reason = !d.hasBank ? 'Add your bank details in Payout Settings to withdraw.'
+      const reason = isSuspended() ? 'Withdrawals are unavailable while your account is suspended.' : !d.hasBank ? 'Add your bank details in Payout Settings to withdraw.'
         : w.queuedPayout > 0 ? `${money(w.queuedPayout)} is already queued for payout.`
         : w.canWithdraw ? '' : `${money(w.remainingToMinimum)} more to reach the ${money(w.minPayout)} minimum.`;
       main.innerHTML = `
@@ -1038,6 +1073,11 @@ a.browse:hover svg{transform:translateX(2px);}
         <div id="bankCardBody"></div>
       </div>`;
     renderBankView();
+    if (isSuspended()) {
+      const ub = document.getElementById('bankUpdateBtn');
+      if (ub) { ub.disabled = true; ub.textContent = 'Unavailable while suspended'; ub.classList.add('off'); }
+    }
+    decorate();
   }
 
   // ── Screen 1: read-only details + entry point ──
@@ -1048,7 +1088,7 @@ a.browse:hover svg{transform:translateX(2px);}
       <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
-      <button type="button" class="save-btn" id="bankUpdateBtn" style="margin-top:16px;" ${locked ? 'disabled' : ''}>Update payout details</button>
+      <button type="button" class="save-btn ${isSuspended() ? 'off' : ''}" id="bankUpdateBtn" style="margin-top:16px;" ${locked || isSuspended() ? 'disabled' : ''}>${isSuspended() ? 'Unavailable while suspended' : 'Update payout details'}</button>
       <div class="save-msg" id="bankViewMsg"></div>
     `;
     if (locked) return;
