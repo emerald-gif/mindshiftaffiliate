@@ -338,8 +338,8 @@ router.get('/api/affiliate/wallet', requireUser, wrap(async (req, res) => {
 router.get('/api/affiliate/upcoming-payout', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
   const w = walletOf(me.data);
-  const [ledger, settings] = await Promise.all([listByCode('affiliateCommissions', me.code, 60), getDisplaySettings()]);
-  const pendingItems = ledger.filter(c => c.status === 'pending').slice(0, 10).map(c => ({
+  const [ledger, settings] = await Promise.all([listByCode('affiliateCommissions', me.code, 100), getDisplaySettings()]);
+  const pendingItems = ledger.filter(c => c.status === 'pending').slice(0, 50).map(c => ({
     book: c.bookTitle || c.productId, amount: c.amount || 0, availableOn: tsIso(c.availableAt)
   }));
   const reaches = w.availableBalance >= AFFILIATE_MIN_PAYOUT;
