@@ -26,7 +26,10 @@ app.use(compression());
 // Health check for Render (also handy for an uptime pinger so the free instance stays warm).
 app.get('/healthz', (req, res) => res.json({ ok: true }));
 
-app.use(express.json({ limit: '100kb' }));
+// The affiliate-broadcast banner upload carries a base64 image and parses its own (bigger) body
+// inside routes/admin.js, so the small global parser skips that one path.
+const smallJson = express.json({ limit: '100kb' });
+app.use((req, res, next) => (req.path === '/api/admin/affiliate-broadcast/upload-image' ? next() : smallJson(req, res, next)));
 
 app.use('/api/', rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -41,6 +44,8 @@ app.use(require('./routes/session'));
 app.use(require('./routes/compat'));
 app.use(require('./routes/affiliate'));
 app.use(require('./routes/product-affiliate'));
+// Admin API for the main site's admin dashboard (CORS-locked + admin-cookie auth inside the router).
+app.use(require('./routes/admin'));
 
 // Pages. Served at both /dashboard and /affiliate/dashboard because the pages link both ways.
 const PAGES = {
