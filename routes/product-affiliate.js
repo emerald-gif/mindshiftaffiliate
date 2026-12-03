@@ -7,7 +7,6 @@
 //   GET  /api/affiliate/sales             attributed purchases (commission ledger)
 //   GET  /api/affiliate/abandoned         attributed checkouts that didn't complete
 //   GET  /api/affiliate/wallet            balances + payout threshold
-//   POST /api/affiliate/withdraw          request a payout when eligible
 //   GET  /api/affiliate/upcoming-payout   what is expected to become payable
 //
 // Attribution, commission creation, settlement and refunds happen in the MAIN service
@@ -115,7 +114,6 @@ function walletOf(a) {
     queuedPayout: queued,
     minPayout: AFFILIATE_MIN_PAYOUT,
     remainingToMinimum: Math.max(0, AFFILIATE_MIN_PAYOUT - available),
-    canWithdraw: available >= AFFILIATE_MIN_PAYOUT && !!(a.bank && a.bank.accountNumber) && (a.status || 'active') === 'active',
     nextPayoutDate: nextMondayISO()
   };
 }
@@ -336,31 +334,6 @@ router.get('/api/affiliate/wallet', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
   res.json({ wallet: walletOf(me.data), hasBank: !!(me.data.bank && me.data.bank.accountNumber) });
 }, 'Could not load your wallet. Please try again.'));
-
-// On-demand payout request. Creates the same kind of `payouts` doc the Monday batch creates, so the
-// admin payout queue handles it identically. Transactional: two taps can never queue the money twice.
-router.post('/api/affiliate/withdraw', requireUser, wrap(async (req, res) => {
-  const me = await loadAffiliate(req, res); if (!me) return;
-  const payoutRef = db.collection('payouts').doc();
-  const result = await db.runTransaction(async t => {
-    const snap = await t.get(me.ref);
-    const a = snap.data();
-    const w = walletOf(a);
-    if ((a.status || 'active') !== 'active') return { error: SUSPENDED_MSG, code: 403, suspended: true };
-    if (!(a.bank && a.bank.accountNumber)) return { error: 'Add your bank details in Payout Settings first.', code: 400 };
-    if (w.availableBalance < AFFILIATE_MIN_PAYOUT) {
-      return { error: `You need at least ₦${AFFILIATE_MIN_PAYOUT.toLocaleString('en-NG')} available to withdraw.`, code: 400 };
-    }
-    t.set(payoutRef, {
-      affiliateCode: me.code, affiliateName: a.name || 'Affiliate', amount: w.availableBalance,
-      bank: a.bank, status: 'pending', source: 'affiliate_request', createdAt: admin.firestore.Timestamp.now()
-    });
-    t.update(me.ref, { pendingPayout: admin.firestore.FieldValue.increment(w.availableBalance) });
-    return { amount: w.availableBalance };
-  });
-  if (result.error) return res.status(result.code).json({ error: result.error, ...(result.suspended ? { code: 'suspended' } : {}) });
-  res.json({ ok: true, amount: result.amount, payout: payoutDto(payoutRef.id, { amount: result.amount, status: 'pending', bank: me.data.bank, createdAt: admin.firestore.Timestamp.now() }) });
-}, 'Could not request your payout. Please try again.'));
 
 router.get('/api/affiliate/upcoming-payout', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
