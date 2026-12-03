@@ -407,6 +407,29 @@ a.browse:hover svg{transform:translateX(2px);}
 .ds-empty{padding:34px 16px;text-align:center;font-size:.86rem;color:var(--c-sub2,#64748b);border:1px solid var(--c-line,#e2e8f0);border-radius:14px;background:var(--c-bg,#fff);}
 .ds-prog{margin:14px 22px 0;padding:13px 15px;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff);}
 .ds-prog-top{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;} .ds-prog .prog{height:9px;}
+/* ── Compact type & spacing for every screen ── */
+.hero{display:none;}
+.ds-head{margin-top:20px;}
+.metric-grid{gap:0;margin:14px 22px 0;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff);overflow:hidden;}
+.metric{display:flex;flex-direction:column-reverse;border:0;border-radius:0;padding:13px 15px;border-bottom:1px solid var(--c-line,#e2e8f0);}
+.metric:nth-child(odd){border-right:1px solid var(--c-line,#e2e8f0);} .metric:nth-last-child(-n+2){border-bottom:0;}
+.metric .v{font-size:1.02rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;margin-top:6px;}
+.metric .l{font-size:.74rem;font-weight:500;color:var(--c-sub2,#64748b);margin:0;}
+.qa-row{margin-top:14px;gap:8px;} .qa{padding:10px 12px;font-size:.8rem;font-weight:700;} .qa.primary{padding:12px;font-size:.86rem;}
+.fn-card{border-radius:16px;padding:15px;} .fn-card.blk{margin-top:12px;}
+.fn-tag{font-size:.74rem !important;}
+.ds-sec{display:flex;justify-content:space-between;align-items:center;margin:18px 22px 0;font-size:.82rem;font-weight:700;} .ds-sec a{font-size:.76rem;color:var(--indigo);text-decoration:none;font-weight:600;}
+.ds-stack{margin:8px 22px 0;display:flex;flex-direction:column;gap:8px;}
+.note{font-size:.76rem;margin-top:12px;}
+.pcard{border-radius:16px;padding:13px;margin:0;gap:10px;} #dsList .pcard{margin:0;}
+.pc-cover{width:52px;height:72px;} .pc-title{font-size:.88rem;} .pc-meta{font-size:.74rem;} .pc-price{font-size:.9rem;margin-top:5px;}
+.tag{font-size:.7rem;padding:4px 9px;} .pcard .save-btn{padding:11px;font-size:.82rem;}
+.link-card.light{margin-top:12px;border-radius:16px;} .share-btn{font-size:.7rem;padding:10px 4px;}
+.card{border-radius:16px;padding:15px;} .card-title{font-size:.86rem;} .profile-row{font-size:.82rem;}
+.chip{font-size:.76rem;padding:7px 12px;} .tbl{font-size:.78rem;} .hbar-top{font-size:.78rem;}
+.err-box{font-size:.84rem;}
+.back-link{font-size:.78rem;margin-top:14px;}
+.sidebar-nav .nav-item{font-size:.86rem;} .nav-item.sub{font-size:.82rem;}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -417,7 +440,7 @@ a.browse:hover svg{transform:translateX(2px);}
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <div class="sidebar" id="sidebar">
   <div class="sidebar-head">
-    <img src="/MINDSHIFT.jpg" alt="MindShift Books logo">
+    <img src="/MINDSHIFT.jpg" alt="MindShift Books logo" onerror="this.onerror=null;this.src='https://mindshiftbooks.shop/MINDSHIFT.jpg'">
     <div class="name">MindShift Books</div>
   </div>
   <div class="sidebar-nav">
@@ -476,7 +499,7 @@ a.browse:hover svg{transform:translateX(2px);}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <a class="brand" href="/">
-      <img src="/MINDSHIFT.jpg" alt="MindShift Books logo">
+      <img src="/MINDSHIFT.jpg" alt="MindShift Books logo" onerror="this.onerror=null;this.src='https://mindshiftbooks.shop/MINDSHIFT.jpg'">
       MindShift Books
     </a>
   </div>
@@ -626,7 +649,7 @@ a.browse:hover svg{transform:translateX(2px);}
     document.getElementById('retryBtn').addEventListener('click', retry);
   }
   function hero(eyebrow, title, sub) {
-    return `<div class="hero"><span class="eyebrow">${ICON.spark} ${escapeHtml(eyebrow)}</span><h1>${escapeHtml(title)}</h1>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+    return `<div class="ds-head"><h1>${escapeHtml(title)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>`;
   }
   const empty = (msg) => `<div class="empty" style="margin:18px 22px 0">${msg}</div>`;
 
@@ -705,66 +728,46 @@ a.browse:hover svg{transform:translateX(2px);}
   function renderOverview() {
     load(() => api('/api/affiliate/overview'), (o) => {
       const first = (o.name || '').trim().split(/\s+/)[0] || 'there';
-      const s = o.summary, p = o.performance, a = o.activity;
-      const w = AFFILIATE;
+      const s = o.summary, p = o.performance, a = o.activity, w = AFFILIATE;
+      const section = (title, rows, emptyMsg, link) => `
+        <div class="ds-sec"><span>${title}</span>${link ? `<a href="${link}" data-go="${link}">View all</a>` : ''}</div>
+        <div class="ds-stack">${rows.length ? rows.join('') : `<div class="ds-empty">${emptyMsg}</div>`}</div>`;
       main.innerHTML = `
         ${hero('Overview', `Welcome back, ${first}`, 'Here’s how your book promotions are doing.')}
         <div class="qa-row">
-          <a class="qa primary" href="#products" data-go="#products">${ICON.spark} Browse Products</a>
+          <a class="qa primary" href="#products" data-go="#products">Browse Products</a>
           <a class="qa" href="#sales" data-go="#sales">View Sales</a>
-          <a class="qa" href="#wallet" data-go="#wallet">View Wallet</a>
+          <a class="qa" href="#wallet" data-go="#wallet">Wallet</a>
         </div>
-
-        <a class="bal-card" href="#wallet" data-go="#wallet">
-          <div class="bal-top">
-            <div class="bal-ico">${ICON.wallet}</div>
-            <div class="bal-info"><div class="bal-lbl">Available balance</div><div class="bal-val">${money(s.availableBalance)}</div></div>
-            <span class="bal-go">Wallet <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
-          </div>
-          <div class="bal-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}</div>
-        </a>
-
         <div class="metric-grid">
-          <div class="metric"><div class="v">${money(s.totalEarnings)}</div><div class="l">Total earnings</div></div>
-          <div class="metric"><div class="v">${nf.format(s.totalSales)}</div><div class="l">Total sales</div></div>
-          <div class="metric"><div class="v">${money(s.totalPaidOut)}</div><div class="l">Total paid out</div></div>
-          <div class="metric"><div class="v">${money(s.pendingCommission)}</div><div class="l">Pending commission</div></div>
+          <div class="metric"><div class="v">${money(s.availableBalance)}</div><div class="l">Available Balance</div></div>
+          <div class="metric"><div class="v">${money(s.pendingCommission)}</div><div class="l">Pending Commission</div></div>
+          <div class="metric"><div class="v">${money(s.totalEarnings)}</div><div class="l">Total Earnings</div></div>
+          <div class="metric"><div class="v">${money(s.totalPaidOut)}</div><div class="l">Total Paid Out</div></div>
+          <div class="metric"><div class="v">${nf.format(s.totalSales)}</div><div class="l">Total Sales</div></div>
+          <div class="metric"><div class="v">${nf.format(p.totalClicks)}</div><div class="l">Clicks (${p.periodDays} days)</div></div>
         </div>
+        <div class="note" style="margin-top:10px">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}</div>
 
         <div class="fn-card blk">
           <div class="fn-tag">Performance · last ${p.periodDays} days</div>
           <div class="fn-figs">
             <div class="fn-fig"><b>${nf.format(p.totalClicks)}</b><span>Clicks</span></div>
-            <div class="fn-fig"><b>${nf.format(p.bookPurchases)}</b><span>Book purchases</span></div>
+            <div class="fn-fig"><b>${nf.format(p.bookPurchases)}</b><span>Purchases</span></div>
             <div class="fn-fig"><b>${p.conversionRate}%</b><span>Conversion</span></div>
           </div>
-          ${p.totalClicks || p.bookPurchases ? lineChart(p.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity yet. Pick a book in <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:800">Products</a> and share your link.</div>`}
+          ${p.totalClicks || p.bookPurchases ? lineChart(p.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity yet. Pick a book in <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:700">Products</a> and share your link.</div>`}
         </div>
 
-        <div class="fn-card blk">
-          <div class="fn-tag">Recent sales</div>
-          ${a.recentSales.length ? a.recentSales.map(r => `
-            <div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(r.book)}</div><div class="rec-amt">+${money(r.commission)}</div></div>
-            <div class="rec-sub">${fmtDate(r.date)} · ${pill(r.status)}</div></div>`).join('') : `<div class="fn-empty">No sales yet.</div>`}
-        </div>
-
-        <div class="fn-card blk">
-          <div class="fn-tag">Recent commission activity</div>
-          ${a.recentCommission.length ? a.recentCommission.map(e => {
-            const label = { pending: 'Commission recorded (pending)', confirmed: 'Commission confirmed', refunded: 'Commission reversed (refund)', cancelled: 'Commission reversed (cancelled)' }[e.kind] || 'Commission update';
-            const neg = e.kind === 'refunded' || e.kind === 'cancelled';
-            return `<div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(e.book)}</div><div class="rec-amt ${neg ? 'neg' : ''}">${neg ? '−' : '+'}${money(e.amount)}</div></div>
-            <div class="rec-sub">${label} · ${fmtDateTime(e.at)}</div></div>`;
-          }).join('') : `<div class="fn-empty">Nothing yet.</div>`}
-        </div>
-
-        <div class="fn-card blk" style="margin-bottom:40px">
-          <div class="fn-tag">Recent payout activity</div>
-          ${a.recentPayouts.length ? a.recentPayouts.map(r => `
-            <div class="rec"><div class="rec-top"><div class="rec-title">${money(r.amount)}</div>${pill(r.status)}</div>
-            <div class="rec-sub">${fmtDate(r.createdAt)} · ${escapeHtml(r.reference)}</div></div>`).join('') : `<div class="fn-empty">No payouts yet.</div>`}
-        </div>
-        ${o.legacy ? `<div class="note" style="margin-bottom:40px">Includes ${money(o.legacy.earned)} earned across ${nf.format(o.legacy.sales)} sale${o.legacy.sales === 1 ? '' : 's'} under the previous referral program. Your history and balance are unchanged — new earnings come from book links only.</div>` : ''}`;
+        ${section('Recent sales', a.recentSales.map(r => dsRow(escapeHtml(r.book), fmtDate(r.date), money(r.commission), pill(r.status))), 'No sales yet.', '#sales')}
+        ${section('Commission activity', a.recentCommission.map(e => {
+          const label = { pending: 'Recorded (pending)', confirmed: 'Confirmed', refunded: 'Reversed · refund', cancelled: 'Reversed · cancelled' }[e.kind] || 'Update';
+          const neg = e.kind === 'refunded' || e.kind === 'cancelled';
+          return dsRow(escapeHtml(e.book), `${label} · ${fmtDateTime(e.at)}`, `${neg ? '−' : '+'}${money(e.amount)}`, '');
+        }), 'Nothing yet.')}
+        ${section('Recent payouts', a.recentPayouts.map(r => dsRow(money(r.amount), `${fmtDate(r.createdAt)} · ${escapeHtml(r.reference)}`, '', pill(r.status))), 'No payouts yet.', '#payouts')}
+        ${o.legacy ? `<div class="note">Includes ${money(o.legacy.earned)} earned across ${nf.format(o.legacy.sales)} sale${o.legacy.sales === 1 ? '' : 's'} under the previous referral program. Your history and balance are unchanged — new earnings come from book links only.</div>` : ''}
+        <div style="height:40px"></div>`;
     });
   }
 
@@ -789,16 +792,29 @@ a.browse:hover svg{transform:translateX(2px);}
         </div>
       </div>
       <div class="pc-earn"><span class="tag">${pct(p.commissionRate)} commission</span><span class="tag green">≈ ${money(p.commissionPerSale)} per sale</span></div>
-      ${isSuspended() ? `<button type="button" class="save-btn off" disabled style="margin:0">Unavailable while suspended</button>` : `<button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">Promote Book</button>`}
+      ${isSuspended() ? `<button type="button" class="save-btn off" disabled style="margin:0">Unavailable while suspended</button>` : `<button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">${p.link ? 'Get my link' : 'Promote Book'}</button>`}
     </div>`;
   }
   function renderProducts() {
     load(() => api('/api/affiliate/products'), (d) => {
       PRODUCTS_CACHE = d;
-      main.innerHTML = `
-        ${hero('Products', 'Promote Books & Earn', `Pick a book and get your own link for it. You earn the commission shown on each book whenever someone buys that book through your link.`)}
-        ${d.products.length ? d.products.map(productCard).join('') : empty('No books are open for promotion right now. Check back soon.')}
-        <div style="height:40px"></div>`;
+      const cats = [...new Set(d.products.map(p => p.category))].sort();
+      dataScreen({
+        title: 'Products', file: 'products',
+        sub: `Pick a book and get your own link for it. You earn the commission shown whenever someone buys that book through your link (within ${d.attributionWindowDays} days).`,
+        rows: d.products, placeholder: 'Search book or author…',
+        statuses: cats.length > 1 ? cats : null, statusOf: p => p.category, searchText: p => `${p.title} ${p.author}`,
+        empty: 'No books are open for promotion right now. Check back soon.',
+        sorts: [
+          { k: 'comm', label: 'Highest commission', cmp: (a, b) => b.commissionPerSale - a.commissionPerSale },
+          { k: 'plow', label: 'Price: low to high', cmp: (a, b) => a.priceNGN - b.priceNGN },
+          { k: 'phigh', label: 'Price: high to low', cmp: (a, b) => b.priceNGN - a.priceNGN },
+          { k: 'az', label: 'A–Z', cmp: (a, b) => a.title.localeCompare(b.title) }
+        ],
+        summary: (rs) => [['Books Available', nf.format(rs.length)], ['Top Commission / Sale', money(Math.max(0, ...rs.map(p => p.commissionPerSale)))],
+                          ['Links Created', nf.format(rs.filter(p => p.link).length)], ['Attribution Window', `${d.attributionWindowDays} days`]],
+        row: productCard
+      });
     });
   }
 
@@ -897,24 +913,24 @@ a.browse:hover svg{transform:translateX(2px);}
   function renderAnalytics(rangeKey) {
     const qs = rangeKey === 'custom' ? `?range=custom&from=${analyticsCustom.from}&to=${analyticsCustom.to}` : `?range=${rangeKey}`;
     load(() => api('/api/affiliate/analytics' + qs), (d) => {
-      const m = d.metrics, FILTERS = [['7d', '7 Days'], ['30d', '30 Days'], ['90d', '90 Days'], ['all', 'All Time'], ['custom', 'Custom Date']];
+      const m = d.metrics, FILTERS = [['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 90 days'], ['all', 'All time'], ['custom', 'Custom dates']];
       const maxEarn = Math.max(1, ...d.products.map(p => p.earnings));
       main.innerHTML = `
         ${hero('Analytics', 'How your links perform', 'Everything here is tracked per book.')}
-        <div class="chips" id="chips">${FILTERS.map(f => `<button type="button" class="chip ${d.range.key === f[0] ? 'on' : ''}" data-r="${f[0]}">${f[1]}</button>`).join('')}</div>
-        ${d.range.key === 'custom' || rangeKey === 'custom' ? `
+        <div class="ds-range"><span>${DS_ICON.cal}</span><select id="anRange">${FILTERS.map(f => `<option value="${f[0]}" ${d.range.key === f[0] ? 'selected' : ''}>${f[1]}</option>`).join('')}</select></div>
+        ${d.range.key === 'custom' ? `
           <div class="custom-range">
             <div class="field"><label for="cFrom">From</label><input id="cFrom" type="date" value="${escapeHtml(d.range.from)}"></div>
             <div class="field"><label for="cTo">To</label><input id="cTo" type="date" value="${escapeHtml(d.range.to)}"></div>
             <button type="button" class="save-btn" id="cApply">Apply</button>
           </div>` : ''}
         <div class="metric-grid">
-          <div class="metric"><div class="v">${nf.format(m.totalClicks)}</div><div class="l">Total clicks</div></div>
-          <div class="metric"><div class="v">${nf.format(m.uniqueVisitors)}</div><div class="l">Unique visitors</div></div>
-          <div class="metric"><div class="v">${nf.format(m.bookPurchases)}</div><div class="l">Book purchases</div></div>
-          <div class="metric"><div class="v">${m.conversionRate}%</div><div class="l">Conversion rate</div></div>
-          <div class="metric"><div class="v">${money(m.totalCommission)}</div><div class="l">Total commission</div></div>
-          <div class="metric"><div class="v">${money(m.avgCommissionPerSale)}</div><div class="l">Avg. commission / sale</div></div>
+          <div class="metric"><div class="v">${nf.format(m.totalClicks)}</div><div class="l">Total Clicks</div></div>
+          <div class="metric"><div class="v">${nf.format(m.uniqueVisitors)}</div><div class="l">Unique Visitors</div></div>
+          <div class="metric"><div class="v">${nf.format(m.bookPurchases)}</div><div class="l">Book Purchases</div></div>
+          <div class="metric"><div class="v">${m.conversionRate}%</div><div class="l">Conversion Rate</div></div>
+          <div class="metric"><div class="v">${money(m.totalCommission)}</div><div class="l">Total Commission</div></div>
+          <div class="metric"><div class="v">${money(m.avgCommissionPerSale)}</div><div class="l">Avg. Commission / Sale</div></div>
         </div>
         <div class="fn-card blk">
           <div class="fn-tag">Performance over time</div>
@@ -932,13 +948,10 @@ a.browse:hover svg{transform:translateX(2px);}
             ${d.products.map(p => `<tr><td title="${escapeHtml(p.title)}">${escapeHtml(p.title)}</td><td>${nf.format(p.clicks)}</td><td>${nf.format(p.sales)}</td><td>${money(p.earnings)}</td></tr>`).join('')}
           </tbody></table></div>` : `<div class="fn-empty">Nothing to show yet.</div>`}
         </div>`;
-      document.getElementById('chips').addEventListener('click', (e) => {
-        const b = e.target.closest('[data-r]'); if (!b) return;
-        const r = b.dataset.r;
+      document.getElementById('anRange').addEventListener('change', (e) => {
+        const r = e.target.value;
         if (r === 'custom') {
-          const today = new Date().toISOString().slice(0, 10);
-          const from = new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10);
-          analyticsCustom = { from, to: today };
+          analyticsCustom = { from: new Date(Date.now() - 29 * 86400000).toISOString().slice(0, 10), to: new Date().toISOString().slice(0, 10) };
         }
         renderAnalytics(r);
       });
@@ -976,11 +989,11 @@ a.browse:hover svg{transform:translateX(2px);}
       <div class="ds-head"><h1>${escapeHtml(cfg.title)}</h1><p>${cfg.sub}</p></div>
       ${cfg.range ? `<div class="ds-range"><span>${DS_ICON.cal}</span><select id="dsRange">${RANGES.map(r => `<option value="${r[0]}" ${r[0] === st.range ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>` : ''}
       ${cfg.before || ''}
-      <div class="ds-sum" id="dsSum"></div>
+      ${cfg.summary ? '<div class="ds-sum" id="dsSum"></div>' : ''}
       <label class="ds-search">${DS_ICON.search}<input id="dsQ" type="search" placeholder="${escapeHtml(cfg.placeholder)}" autocomplete="off"></label>
       <div class="ds-bar">
         ${cfg.statuses ? `<button type="button" class="ds-btn" id="dsFilterBtn">Filters ${DS_ICON.filter}</button>` : ''}
-        <button type="button" class="ds-btn dark" id="dsExport">${DS_ICON.dl} Export</button>
+        ${cfg.exportCols ? `<button type="button" class="ds-btn dark" id="dsExport">${DS_ICON.dl} Export</button>` : ''}
         <select class="ds-btn ds-sort" id="dsSort" aria-label="Sort by">${cfg.sorts.map(s => `<option value="${s.k}">${s.label}</option>`).join('')}</select>
       </div>
       ${cfg.statuses ? `<div class="ds-filters" id="dsFilters" hidden>${['all'].concat(cfg.statuses).map(s => `<button type="button" class="chip ${s === 'all' ? 'on' : ''}" data-s="${escapeHtml(s)}">${s === 'all' ? 'All' : escapeHtml(s)}</button>`).join('')}</div>` : ''}
@@ -992,7 +1005,7 @@ a.browse:hover svg{transform:translateX(2px);}
     const $ = (id) => document.getElementById(id);
     function view() {
       let rows = cfg.rows.slice();
-      if (cfg.range && st.range !== 'all') {
+      if (cfg.range && st.range !== 'all' && cfg.dateOf) {
         const cutoff = Date.now() - Number(st.range) * 86400000;
         rows = rows.filter(r => new Date(cfg.dateOf(r)).getTime() >= cutoff);
       }
@@ -1006,7 +1019,7 @@ a.browse:hover svg{transform:translateX(2px);}
     }
     function paint() {
       const { rows, inRange } = view();
-      $('dsSum').innerHTML = cfg.summary(inRange).map(c => `<div class="ds-cell"><div class="ds-lbl">${escapeHtml(c[0])}</div><div class="ds-val">${c[1]}</div></div>`).join('');
+      if (cfg.summary) $('dsSum').innerHTML = cfg.summary(inRange).map(c => `<div class="ds-cell"><div class="ds-lbl">${escapeHtml(c[0])}</div><div class="ds-val">${c[1]}</div></div>`).join('');
       $('dsCount').textContent = `${rows.length} Result${rows.length === 1 ? '' : 's'}`;
       $('dsList').innerHTML = rows.length ? rows.map(cfg.row).join('') : `<div class="ds-empty">${st.q || st.status !== 'all' ? 'Nothing matches your search or filters.' : cfg.empty}</div>`;
     }
@@ -1022,7 +1035,7 @@ a.browse:hover svg{transform:translateX(2px);}
         paint();
       });
     }
-    $('dsExport').addEventListener('click', () => {
+    if (cfg.exportCols) $('dsExport').addEventListener('click', () => {
       const { rows } = view();
       if (!rows.length) return;
       downloadCsv(`mindshift-${cfg.file}-${new Date().toISOString().slice(0, 10)}.csv`, cfg.exportCols.map(c => c[0]), rows.map(r => cfg.exportCols.map(c => c[1](r))));
@@ -1100,25 +1113,22 @@ a.browse:hover svg{transform:translateX(2px);}
         : w.queuedPayout > 0 ? `${money(w.queuedPayout)} is queued and will be sent to your bank account.`
         : w.availableBalance >= w.minPayout ? `You’ve reached the minimum — ${money(w.availableBalance)} will be paid to your bank account on ${fmtDate(w.nextPayoutDate + 'T00:00:00Z')}.`
         : `Payouts are sent automatically every Monday once you reach ${money(w.minPayout)}. ${money(w.remainingToMinimum)} to go.`;
+      const progress = Math.round(Math.min(1, w.availableBalance / w.minPayout) * 100);
       main.innerHTML = `
         ${hero('Wallet', 'Your earnings', 'Commission becomes available once a sale is confirmed. Payouts go out every Monday.')}
-        <div class="bal-card" style="cursor:default">
-          <div class="bal-top"><div class="bal-ico">${ICON.wallet}</div>
-            <div class="bal-info"><div class="bal-lbl">Available balance</div><div class="bal-val">${money(w.availableBalance)}</div></div></div>
-          <div class="bal-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: w.availableBalance, pendingPayout: w.queuedPayout }))}</div>
-          <div class="prog"><i style="width:${Math.round(Math.min(1, w.availableBalance / w.minPayout) * 100)}%"></i></div>
-        </div>
         <div class="metric-grid">
-          <div class="metric"><div class="v">${money(w.pendingCommission)}</div><div class="l">Pending commission</div></div>
-          <div class="metric"><div class="v">${money(w.totalEarned)}</div><div class="l">Total earned</div></div>
-          <div class="metric"><div class="v">${money(w.totalPaidOut)}</div><div class="l">Total paid out</div></div>
-          <div class="metric"><div class="v">${money(w.minPayout)}</div><div class="l">Minimum payout</div></div>
+          <div class="metric"><div class="v">${money(w.availableBalance)}</div><div class="l">Available Balance</div></div>
+          <div class="metric"><div class="v">${money(w.pendingCommission)}</div><div class="l">Pending Commission</div></div>
+          <div class="metric"><div class="v">${money(w.totalEarned)}</div><div class="l">Total Earned</div></div>
+          <div class="metric"><div class="v">${money(w.totalPaidOut)}</div><div class="l">Total Paid Out</div></div>
         </div>
-        <div class="note">${escapeHtml(payNote)}</div>
-        <div class="qa-row" style="margin-bottom:40px">
-          <a class="qa" href="#payouts" data-go="#payouts">Payouts</a>
-          <a class="qa" href="#upcoming" data-go="#upcoming">Upcoming Payout</a>
-          <a class="qa" href="#settings" data-go="#settings">Payout Settings</a>
+        <div class="ds-prog"><div class="ds-prog-top"><span>Progress to ${money(w.minPayout)} minimum</span><b>${progress}%</b></div>
+          <div class="prog" style="margin-top:8px"><i style="width:${progress}%"></i></div>
+          <div class="ds-s" style="margin-top:8px">${escapeHtml(payNote)}</div></div>
+        <div class="ds-bar" style="margin-bottom:40px">
+          <a class="ds-btn" href="#payouts" data-go="#payouts">Payouts</a>
+          <a class="ds-btn" href="#upcoming" data-go="#upcoming">Upcoming Payout</a>
+          <a class="ds-btn" href="#settings" data-go="#settings">Payout Settings</a>
         </div>`;
     });
   }
