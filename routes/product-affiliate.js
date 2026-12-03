@@ -59,6 +59,9 @@ async function listByCode(collection, code, limit) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
+const SUSPENDED_MSG = 'Your affiliate account is suspended. If you think this is a mistake, contact contact@mindshiftbooks.shop.';
+const isSuspended = (a) => (a.status || 'active') !== 'active';
+
 const STATUS_LABEL = { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled', refunded: 'Refunded' };
 function saleDto(c) {
   return {
@@ -176,11 +179,13 @@ router.get('/api/affiliate/products', requireUser, wrap(async (req, res) => {
   const links = await db.collection('affiliateLinks').where('affiliateCode', '==', me.code).get();
   const byProduct = {};
   links.forEach(d => { byProduct[d.data().productId] = { linkId: d.id, ...d.data() }; });
+  const suspended = isSuspended(me.data);
   res.json({
+    suspended,
     attributionWindowDays: catalog.attributionWindowDays,
     products: (catalog.products || []).map(p => {
       const l = byProduct[p.id];
-      return { ...p, link: l ? linkUrl(p.id, l.linkId) : null, linkId: l ? l.linkId : null, clicks: l ? l.clicks || 0 : 0, sales: l ? l.sales || 0 : 0 };
+      return { ...p, link: l && !suspended ? linkUrl(p.id, l.linkId) : null, linkId: l && !suspended ? l.linkId : null, clicks: l ? l.clicks || 0 : 0, sales: l ? l.sales || 0 : 0 };
     })
   });
 }, 'Could not load the books right now. Please try again.'));
@@ -195,7 +200,7 @@ function makeLinkId(code, productId) {
 
 router.post('/api/affiliate/links', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
-  if ((me.data.status || 'active') !== 'active') return res.status(403).json({ error: 'Your affiliate account is not active.' });
+  if (isSuspended(me.data)) return res.status(403).json({ code: 'suspended', error: SUSPENDED_MSG });
   const productId = String((req.body && req.body.productId) || '').trim();
   const catalog = await getCatalog();
   const product = (catalog.products || []).find(p => p.id === productId);
@@ -341,7 +346,7 @@ router.post('/api/affiliate/withdraw', requireUser, wrap(async (req, res) => {
     const snap = await t.get(me.ref);
     const a = snap.data();
     const w = walletOf(a);
-    if ((a.status || 'active') !== 'active') return { error: 'Your affiliate account is not active.', code: 403 };
+    if ((a.status || 'active') !== 'active') return { error: SUSPENDED_MSG, code: 403, suspended: true };
     if (!(a.bank && a.bank.accountNumber)) return { error: 'Add your bank details in Payout Settings first.', code: 400 };
     if (w.availableBalance < AFFILIATE_MIN_PAYOUT) {
       return { error: `You need at least ₦${AFFILIATE_MIN_PAYOUT.toLocaleString('en-NG')} available to withdraw.`, code: 400 };
@@ -353,7 +358,7 @@ router.post('/api/affiliate/withdraw', requireUser, wrap(async (req, res) => {
     t.update(me.ref, { pendingPayout: admin.firestore.FieldValue.increment(w.availableBalance) });
     return { amount: w.availableBalance };
   });
-  if (result.error) return res.status(result.code).json({ error: result.error });
+  if (result.error) return res.status(result.code).json({ error: result.error, ...(result.suspended ? { code: 'suspended' } : {}) });
   res.json({ ok: true, amount: result.amount, payout: payoutDto(payoutRef.id, { amount: result.amount, status: 'pending', bank: me.data.bank, createdAt: admin.firestore.Timestamp.now() }) });
 }, 'Could not request your payout. Please try again.'));
 
