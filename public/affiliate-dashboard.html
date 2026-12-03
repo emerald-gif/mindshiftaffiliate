@@ -379,6 +379,34 @@ a.browse:hover svg{transform:translateX(2px);}
 .susp-banner p{margin:0 0 12px;font-size:.86rem;line-height:1.55;color:var(--c-sub2,#64748b);}
 .susp-banner a{display:inline-block;padding:9px 16px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:.82rem;text-decoration:none;}
 .save-btn.off{opacity:.55;pointer-events:none;}
+/* ── Compact data screens (Sales / Abandoned / Payouts / Upcoming) ── */
+.ds-head{margin:20px 22px 0;} .ds-head h1{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin:0;}
+.ds-head p{margin:4px 0 0;font-size:.82rem;line-height:1.45;color:var(--c-sub2,#64748b);}
+.ds-range{display:inline-flex;align-items:center;gap:8px;margin:14px 22px 0;padding:0 12px;border:1px solid var(--c-line,#e2e8f0);border-radius:999px;background:var(--c-bg,#fff);}
+.ds-range svg{width:15px;height:15px;color:var(--c-sub2,#64748b);display:block;}
+.ds-range select{border:0;background:none;font:inherit;font-size:.82rem;font-weight:600;color:var(--primary);padding:9px 2px;outline:none;}
+.ds-sum{display:grid;grid-template-columns:1fr 1fr;margin:14px 22px 0;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff);overflow:hidden;}
+.ds-cell{padding:13px 15px;border-bottom:1px solid var(--c-line,#e2e8f0);min-width:0;}
+.ds-cell:nth-child(odd){border-right:1px solid var(--c-line,#e2e8f0);} .ds-cell:nth-last-child(-n+2){border-bottom:0;}
+.ds-lbl{font-size:.74rem;color:var(--c-sub2,#64748b);font-weight:500;}
+.ds-val{font-size:1.02rem;font-weight:700;margin-top:6px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ds-search{display:flex;align-items:center;gap:9px;margin:14px 22px 0;padding:0 13px;border:1px solid var(--c-line,#e2e8f0);border-radius:12px;background:var(--c-bg,#fff);}
+.ds-search svg{width:16px;height:16px;flex:none;color:var(--c-mute,#94a3b8);}
+.ds-search input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:.86rem;padding:12px 0;outline:none;color:var(--primary);}
+.ds-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 22px 0;}
+.ds-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid var(--c-line,#e2e8f0);border-radius:10px;background:var(--c-bg,#fff);color:var(--primary);font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;}
+.ds-btn svg{width:15px;height:15px;} .ds-btn.dark{background:var(--c-ink-bg,#111);color:#fff;border-color:transparent;}
+.ds-sort{margin-left:auto;border-radius:999px;appearance:none;-webkit-appearance:none;padding-right:14px;}
+.ds-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 22px 0;} .ds-filters[hidden]{display:none;}
+.ds-count{margin:14px 22px 0;font-size:.82rem;font-weight:700;}
+#dsList{margin:8px 22px 0;display:flex;flex-direction:column;gap:8px;}
+.ds-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 14px;border:1px solid var(--c-line,#e2e8f0);border-radius:14px;background:var(--c-bg,#fff);}
+.ds-t{font-size:.86rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ds-s{font-size:.74rem;color:var(--c-sub2,#64748b);margin-top:3px;line-height:1.4;}
+.ds-r{text-align:right;} .ds-amt{font-size:.88rem;font-weight:800;} .ds-r .pill{margin-top:4px;font-size:.68rem;padding:2px 8px;}
+.ds-x{grid-column:1/-1;font-size:.74rem;color:var(--c-sub2,#64748b);padding-top:7px;border-top:1px dashed var(--c-line,#e2e8f0);}
+.ds-empty{padding:34px 16px;text-align:center;font-size:.86rem;color:var(--c-sub2,#64748b);border:1px solid var(--c-line,#e2e8f0);border-radius:14px;background:var(--c-bg,#fff);}
+.ds-prog{margin:14px 22px 0;padding:13px 15px;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff);}
+.ds-prog-top{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;} .ds-prog .prog{height:9px;}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -922,43 +950,144 @@ a.browse:hover svg{transform:translateX(2px);}
     });
   }
 
+  // ══ Data screens (Sales, Abandoned, Payouts, Upcoming) ═══════════════════
+  // One compact layout for every list: summary grid, search, Filters, Export (CSV), Sort by, result count.
+  // Everything filters/sorts in the browser on the rows already loaded, so it's instant.
+  const DS_ICON = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'
+  };
+  function downloadCsv(filename, header, rows) {
+    const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + [header].concat(rows).map(r => r.map(q).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a'); a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  const RANGES = [['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All time']];
+
+  function dataScreen(cfg) {
+    const st = { q: '', status: 'all', sort: cfg.sorts[0].k, range: cfg.range ? '30' : 'all' };
+    main.innerHTML = `
+      ${cfg.tabs || ''}
+      <div class="ds-head"><h1>${escapeHtml(cfg.title)}</h1><p>${cfg.sub}</p></div>
+      ${cfg.range ? `<div class="ds-range"><span>${DS_ICON.cal}</span><select id="dsRange">${RANGES.map(r => `<option value="${r[0]}" ${r[0] === st.range ? 'selected' : ''}>${r[1]}</option>`).join('')}</select></div>` : ''}
+      ${cfg.before || ''}
+      <div class="ds-sum" id="dsSum"></div>
+      <label class="ds-search">${DS_ICON.search}<input id="dsQ" type="search" placeholder="${escapeHtml(cfg.placeholder)}" autocomplete="off"></label>
+      <div class="ds-bar">
+        ${cfg.statuses ? `<button type="button" class="ds-btn" id="dsFilterBtn">Filters ${DS_ICON.filter}</button>` : ''}
+        <button type="button" class="ds-btn dark" id="dsExport">${DS_ICON.dl} Export</button>
+        <select class="ds-btn ds-sort" id="dsSort" aria-label="Sort by">${cfg.sorts.map(s => `<option value="${s.k}">${s.label}</option>`).join('')}</select>
+      </div>
+      ${cfg.statuses ? `<div class="ds-filters" id="dsFilters" hidden>${['all'].concat(cfg.statuses).map(s => `<button type="button" class="chip ${s === 'all' ? 'on' : ''}" data-s="${escapeHtml(s)}">${s === 'all' ? 'All' : escapeHtml(s)}</button>`).join('')}</div>` : ''}
+      <div class="ds-count" id="dsCount"></div>
+      <div id="dsList"></div>
+      ${cfg.after || ''}
+      <div style="height:40px"></div>`;
+
+    const $ = (id) => document.getElementById(id);
+    function view() {
+      let rows = cfg.rows.slice();
+      if (cfg.range && st.range !== 'all') {
+        const cutoff = Date.now() - Number(st.range) * 86400000;
+        rows = rows.filter(r => new Date(cfg.dateOf(r)).getTime() >= cutoff);
+      }
+      const inRange = rows;
+      if (st.status !== 'all') rows = rows.filter(r => cfg.statusOf(r) === st.status);
+      const q = st.q.trim().toLowerCase();
+      if (q) rows = rows.filter(r => cfg.searchText(r).toLowerCase().includes(q));
+      const s = cfg.sorts.find(x => x.k === st.sort) || cfg.sorts[0];
+      rows.sort(s.cmp);
+      return { rows, inRange };
+    }
+    function paint() {
+      const { rows, inRange } = view();
+      $('dsSum').innerHTML = cfg.summary(inRange).map(c => `<div class="ds-cell"><div class="ds-lbl">${escapeHtml(c[0])}</div><div class="ds-val">${c[1]}</div></div>`).join('');
+      $('dsCount').textContent = `${rows.length} Result${rows.length === 1 ? '' : 's'}`;
+      $('dsList').innerHTML = rows.length ? rows.map(cfg.row).join('') : `<div class="ds-empty">${st.q || st.status !== 'all' ? 'Nothing matches your search or filters.' : cfg.empty}</div>`;
+    }
+    $('dsQ').addEventListener('input', (e) => { st.q = e.target.value; paint(); });
+    $('dsSort').addEventListener('change', (e) => { st.sort = e.target.value; paint(); });
+    if (cfg.range) $('dsRange').addEventListener('change', (e) => { st.range = e.target.value; paint(); });
+    if (cfg.statuses) {
+      $('dsFilterBtn').addEventListener('click', () => { const f = $('dsFilters'); f.hidden = !f.hidden; });
+      $('dsFilters').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-s]'); if (!b) return;
+        st.status = b.dataset.s;
+        $('dsFilters').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+        paint();
+      });
+    }
+    $('dsExport').addEventListener('click', () => {
+      const { rows } = view();
+      if (!rows.length) return;
+      downloadCsv(`mindshift-${cfg.file}-${new Date().toISOString().slice(0, 10)}.csv`, cfg.exportCols.map(c => c[0]), rows.map(r => cfg.exportCols.map(c => c[1](r))));
+    });
+    paint();
+  }
+  const dsRow = (left, sub, right, rightSub, extra) => `
+    <div class="ds-row"><div class="ds-l"><div class="ds-t">${left}</div><div class="ds-s">${sub}</div></div>
+    <div class="ds-r"><div class="ds-amt">${right}</div><div class="ds-s">${rightSub}</div></div>${extra ? `<div class="ds-x">${extra}</div>` : ''}</div>`;
+  const dsDate = (iso) => iso ? new Date(iso).getTime() : 0;
+
   // ── Sales + Abandoned checkout ──
   function salesTabs(active) {
     return `<div class="tabs"><a href="#sales" data-go="#sales" class="${active === 'sales' ? 'on' : ''}">Sales</a><a href="#abandoned" data-go="#abandoned" class="${active === 'abandoned' ? 'on' : ''}">Abandoned Checkout</a></div>`;
   }
+  const reversed = (s) => s === 'Refunded' || s === 'Cancelled';
   function renderSales() {
     load(() => api('/api/affiliate/sales'), (d) => {
-      main.innerHTML = `
-        ${hero('Sales', 'Your book sales', 'Purchases of a book through your link for that book.')}
-        ${salesTabs('sales')}
-        <div class="blk" style="margin-bottom:40px">
-        ${d.sales.length ? d.sales.map(s => `
-          <div class="fn-card" style="margin:12px 0 0">
-            <div class="rec-top"><div class="rec-title">${escapeHtml(s.book)}</div>${pill(s.status)}</div>
-            <div class="rec-sub">${fmtDate(s.date)} · Order ${escapeHtml(s.reference)}</div>
-            <div class="rec-top" style="margin-top:12px">
-              <div class="rec-sub" style="margin:0">Sale ${money(s.saleAmount)} · ${pct(s.rate)}</div>
-              <div class="rec-amt ${s.status === 'Refunded' || s.status === 'Cancelled' ? 'neg' : ''}" style="${s.status === 'Refunded' || s.status === 'Cancelled' ? 'text-decoration:line-through;opacity:.7' : ''}">${money(s.commission)}</div>
-            </div>
-            ${s.status === 'Pending' && s.availableOn ? `<div class="rec-sub">Confirms around ${fmtDate(s.availableOn)}</div>` : ''}
-          </div>`).join('') : empty('No sales yet. Share a book link from <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:800">Products</a>.')}
-        </div>`;
+      dataScreen({
+        tabs: salesTabs('sales'), title: 'Sales', file: 'sales',
+        sub: 'All sales made through your book links.',
+        rows: d.sales, range: true, placeholder: 'Search book or order…',
+        statuses: ['Pending', 'Confirmed', 'Refunded', 'Cancelled'], statusOf: r => r.status,
+        dateOf: r => r.date, searchText: r => `${r.book} ${r.reference}`, empty: 'No sales yet. Share a book link from Products.',
+        sorts: [
+          { k: 'new', label: 'Newest first', cmp: (a, b) => dsDate(b.date) - dsDate(a.date) },
+          { k: 'old', label: 'Oldest first', cmp: (a, b) => dsDate(a.date) - dsDate(b.date) },
+          { k: 'high', label: 'Highest commission', cmp: (a, b) => b.commission - a.commission },
+          { k: 'low', label: 'Lowest commission', cmp: (a, b) => a.commission - b.commission }
+        ],
+        summary: (rs) => {
+          const live = rs.filter(r => !reversed(r.status));
+          const sum = (arr, k) => arr.reduce((t, r) => t + (r[k] || 0), 0);
+          return [['No. of Sales', nf.format(live.length)], ['Sales Volume', money(sum(live, 'saleAmount'))],
+                  ['Commission Earned', money(sum(rs.filter(r => r.status === 'Confirmed'), 'commission'))],
+                  ['Pending Commission', money(sum(rs.filter(r => r.status === 'Pending'), 'commission'))]];
+        },
+        row: r => dsRow(escapeHtml(r.book), `${fmtDate(r.date)} · ${escapeHtml(r.reference)}`,
+          `<span style="${reversed(r.status) ? 'text-decoration:line-through;opacity:.6' : ''}">${money(r.commission)}</span>`, pill(r.status),
+          `Sale ${money(r.saleAmount)} · ${pct(r.rate)}${r.status === 'Pending' && r.availableOn ? ` · confirms around ${fmtDate(r.availableOn)}` : ''}`),
+        exportCols: [['Date', r => r.date], ['Order', r => r.reference], ['Book', r => r.book], ['Sale amount', r => r.saleAmount], ['Rate', r => pct(r.rate)], ['Commission', r => r.commission], ['Status', r => r.status]]
+      });
     });
   }
   function renderAbandoned() {
     load(() => api('/api/affiliate/abandoned'), (d) => {
-      main.innerHTML = `
-        ${hero('Abandoned Checkout', 'Started, not finished', 'People who began checking out a book from your link but didn’t complete the purchase.')}
-        ${salesTabs('abandoned')}
-        <div class="blk" style="margin-bottom:12px">
-        ${d.checkouts.length ? d.checkouts.map(c => `
-          <div class="fn-card" style="margin:12px 0 0">
-            <div class="rec-top"><div class="rec-title">${escapeHtml(c.product)}</div>${pill(c.status)}</div>
-            <div class="rec-sub">Started ${fmtDateTime(c.startedAt)}</div>
-            <div class="rec-top" style="margin-top:10px"><div class="rec-sub" style="margin:0">Amount</div><div class="rec-title" style="font-weight:900">${money(c.amount)}</div></div>
-          </div>`).join('') : empty('No abandoned checkouts. 🎉')}
-        </div>
-        <div class="note" style="margin-bottom:40px">For privacy, customer details are never shown here.</div>`;
+      dataScreen({
+        tabs: salesTabs('abandoned'), title: 'Abandoned Checkout', file: 'abandoned-checkouts',
+        sub: 'People who started checking out a book from your link but didn’t finish. Customer details are never shown.',
+        rows: d.checkouts, range: true, placeholder: 'Search book…',
+        statuses: ['Abandoned', 'In progress'], statusOf: r => r.status,
+        dateOf: r => r.startedAt, searchText: r => r.product, empty: 'No abandoned checkouts. 🎉',
+        sorts: [
+          { k: 'new', label: 'Newest first', cmp: (a, b) => dsDate(b.startedAt) - dsDate(a.startedAt) },
+          { k: 'old', label: 'Oldest first', cmp: (a, b) => dsDate(a.startedAt) - dsDate(b.startedAt) },
+          { k: 'high', label: 'Highest amount', cmp: (a, b) => b.amount - a.amount }
+        ],
+        summary: (rs) => {
+          const ab = rs.filter(r => r.status === 'Abandoned');
+          return [['Abandoned', nf.format(ab.length)], ['Value Left Behind', money(ab.reduce((t, r) => t + r.amount, 0))],
+                  ['In Progress', nf.format(rs.filter(r => r.status === 'In progress').length)], ['Total Started', nf.format(rs.length)]];
+        },
+        row: r => dsRow(escapeHtml(r.product), `Started ${fmtDateTime(r.startedAt)}`, money(r.amount), pill(r.status)),
+        exportCols: [['Started', r => r.startedAt], ['Book', r => r.product], ['Amount', r => r.amount], ['Status', r => r.status]]
+      });
     });
   }
 
@@ -997,45 +1126,52 @@ a.browse:hover svg{transform:translateX(2px);}
   // ── Payouts ──
   function renderPayouts() {
     load(() => api('/api/affiliate/payouts'), (d) => {
-      main.innerHTML = `
-        ${hero('Payouts', 'Payout history', 'Every payout sent (or on its way) to your bank account.')}
-        <div class="fn-card blk" style="margin-bottom:40px">
-          ${d.payouts.length ? d.payouts.map(p => `
-            <div class="rec"><div class="rec-top"><div class="rec-title" style="font-size:1rem">${money(p.amount)}</div>${pill(p.status)}</div>
-            <div class="rec-sub">${fmtDate(p.paidAt || p.createdAt)} · ${escapeHtml(p.method)}<br>Reference ${escapeHtml(p.reference)}</div></div>`).join('') : `<div class="fn-empty">No payouts yet. They’ll show up here once you reach the minimum.</div>`}
-        </div>`;
+      dataScreen({
+        title: 'Payouts', file: 'payouts', sub: 'Every payout sent, or on its way, to your bank account.',
+        rows: d.payouts, placeholder: 'Search reference or bank…',
+        statuses: ['Processing', 'Completed', 'Failed', 'Reversed'], statusOf: r => r.status,
+        dateOf: r => r.paidAt || r.createdAt, searchText: r => `${r.reference} ${r.method}`,
+        empty: 'No payouts yet. They’ll appear here once you reach the minimum.',
+        sorts: [
+          { k: 'new', label: 'Newest first', cmp: (a, b) => dsDate(b.paidAt || b.createdAt) - dsDate(a.paidAt || a.createdAt) },
+          { k: 'old', label: 'Oldest first', cmp: (a, b) => dsDate(a.paidAt || a.createdAt) - dsDate(b.paidAt || b.createdAt) },
+          { k: 'high', label: 'Highest amount', cmp: (a, b) => b.amount - a.amount },
+          { k: 'low', label: 'Lowest amount', cmp: (a, b) => a.amount - b.amount }
+        ],
+        summary: (rs) => {
+          const paid = rs.filter(r => r.status === 'Completed');
+          const last = paid.slice().sort((a, b) => dsDate(b.paidAt || b.createdAt) - dsDate(a.paidAt || a.createdAt))[0];
+          return [['Total Paid Out', money(paid.reduce((t, r) => t + r.amount, 0))],
+                  ['Processing', money(rs.filter(r => r.status === 'Processing').reduce((t, r) => t + r.amount, 0))],
+                  ['No. of Payouts', nf.format(rs.length)], ['Last Payout', last ? fmtDate(last.paidAt || last.createdAt) : '—']];
+        },
+        row: r => dsRow(money(r.amount), `${fmtDate(r.paidAt || r.createdAt)} · ${escapeHtml(r.method)}`, escapeHtml(r.reference), pill(r.status)),
+        exportCols: [['Date', r => r.paidAt || r.createdAt], ['Reference', r => r.reference], ['Amount', r => r.amount], ['Method', r => r.method], ['Status', r => r.status]]
+      });
     });
   }
 
   // ── Upcoming payout ──
   function renderUpcoming() {
     load(() => api('/api/affiliate/upcoming-payout'), (u) => {
-      main.innerHTML = `
-        ${hero('Upcoming Payout', 'What’s coming next', 'Confirmed commission is paid out once you reach the minimum.')}
-        <div class="bal-card" style="cursor:default">
-          <div class="bal-top"><div class="bal-ico">${ICON.wallet}</div>
-            <div class="bal-info"><div class="bal-lbl">Next payout amount</div><div class="bal-val">${money(u.nextPayoutAmount)}</div></div></div>
-          <div class="bal-note">Payout date: <b>${fmtDate(u.nextPayoutDate + 'T00:00:00Z')}</b> · Minimum payout: <b>${money(u.minPayout)}</b></div>
-        </div>
-        <div class="fn-card blk">
-          <div class="fn-tag">Breakdown</div>
-          <div class="profile-row"><span class="p-k">Confirmed commissions</span><span class="p-v">${money(u.confirmedCommissions)}</span></div>
-          <div class="profile-row"><span class="p-k">Pending commissions</span><span class="p-v">${money(u.pendingCommissions)}</span></div>
-          ${u.queuedPayout > 0 ? `<div class="profile-row"><span class="p-k">Already queued</span><span class="p-v">${money(u.queuedPayout)}</span></div>` : ''}
-          <div class="profile-row"><span class="p-k">Payout amount</span><span class="p-v">${money(u.payoutAmount)}</span></div>
-        </div>
-        <div class="fn-card blk">
-          <div class="fn-tag">Progress to minimum</div>
-          <div class="fn-top"><span class="fn-lbl">${money(u.confirmedCommissions)} of ${money(u.minPayout)}</span><span class="fn-val">${Math.round(u.progress * 100)}%</span></div>
-          <div class="prog" style="margin-top:0"><i style="width:${Math.round(u.progress * 100)}%"></i></div>
-          <div class="rec-sub" style="margin-top:10px">${u.remainingToMinimum > 0 ? `${money(u.remainingToMinimum)} more to go.` : 'You’ve reached the minimum.'}</div>
-        </div>
-        <div class="fn-card blk" style="margin-bottom:40px">
-          <div class="fn-tag">Pending commissions</div>
-          ${u.pendingItems.length ? u.pendingItems.map(i => `
-            <div class="rec"><div class="rec-top"><div class="rec-title">${escapeHtml(i.book)}</div><div class="rec-amt">${money(i.amount)}</div></div>
-            <div class="rec-sub">Confirms around ${fmtDate(i.availableOn)}</div></div>`).join('') : `<div class="fn-empty">No pending commissions. New sales wait about ${u.holdDays} days before they’re confirmed.</div>`}
-        </div>`;
+      const before = `
+        <div class="ds-prog"><div class="ds-prog-top"><span>Progress to ${money(u.minPayout)} minimum</span><b>${Math.round(u.progress * 100)}%</b></div>
+          <div class="prog" style="margin-top:8px"><i style="width:${Math.round(u.progress * 100)}%"></i></div>
+          <div class="ds-s" style="margin-top:8px">${u.remainingToMinimum > 0 ? `${money(u.remainingToMinimum)} more to go. Payouts are sent automatically every Monday.` : 'You’ve reached the minimum — it will be paid out on the next Monday run.'}</div></div>`;
+      dataScreen({
+        title: 'Upcoming Payout', file: 'pending-commissions', sub: 'What’s waiting to be paid out.', before,
+        rows: u.pendingItems, placeholder: 'Search book…',
+        dateOf: r => r.availableOn, searchText: r => r.book, empty: 'Nothing waiting to be paid out.',
+        sorts: [
+          { k: 'soon', label: 'Confirms soonest', cmp: (a, b) => dsDate(a.availableOn) - dsDate(b.availableOn) },
+          { k: 'late', label: 'Confirms latest', cmp: (a, b) => dsDate(b.availableOn) - dsDate(a.availableOn) },
+          { k: 'high', label: 'Highest amount', cmp: (a, b) => b.amount - a.amount }
+        ],
+        summary: () => [['Next Payout', money(u.nextPayoutAmount)], ['Payout Date', fmtDate(u.nextPayoutDate + 'T00:00:00Z')],
+                        ['Confirmed (Available)', money(u.confirmedCommissions)], ['Pending Commission', money(u.pendingCommissions)]],
+        row: r => dsRow(escapeHtml(r.book), `Confirms around ${fmtDate(r.availableOn)}`, money(r.amount), pill('Pending')),
+        exportCols: [['Book', r => r.book], ['Amount', r => r.amount], ['Confirms around', r => r.availableOn]]
+      });
     });
   }
 
