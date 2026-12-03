@@ -12,6 +12,9 @@ const {
 } = require('../lib/shared');
 const { ADMIN_USER, requireAdminApi } = require('../lib/admin-auth');
 const { generateWeeklyPayouts } = require('../lib/payouts');
+const { getCatalogAll } = require('../lib/config');
+const { reverseCommission, confirmCommission, flagCommission, setPayoutStatus, ActionError } = require('../lib/commissions');
+const { helpers: pa } = require('./product-affiliate');
 
 const router = express.Router();
 
@@ -217,7 +220,7 @@ router.get('/api/admin/affiliates', async (req, res) => {
           status: a.status || 'active', broadcastOptOut: !!a.broadcastOptOut,
           bank: a.bank || null,
           clicks: a.clicks || 0, signups: a.signups || 0, sales: a.sales || 0,
-          earned: a.earned || 0, paidOut: a.paidOut || 0, pendingPayout,
+          earned: a.earned || 0, paidOut: a.paidOut || 0, pendingPayout, pendingCommission: Math.max(0, a.pendingCommission || 0),
           outstanding: Math.max(0, (a.earned || 0) - (a.paidOut || 0)),
           availableBalance: Math.max(0, (a.earned || 0) - (a.paidOut || 0) - pendingPayout),
           createdAt: a.createdAt ? (a.createdAt.toDate ? a.createdAt.toDate().toISOString() : a.createdAt) : null
@@ -238,7 +241,10 @@ router.get('/api/admin/payouts', async (req, res) => {
     // Sorted in JS rather than orderBy()+where() on different fields, so
     // this never needs a manually-created Firestore composite index.
     const snap = await db.collection('payouts').orderBy('createdAt', 'desc').limit(300).get();
-    const filteredDocs = status === 'all' ? snap.docs : snap.docs.filter(d => (d.data().status || 'pending') === status);
+    const stOf = d => d.data().status || 'pending';
+    const filteredDocs = status === 'all' ? snap.docs
+      : status === 'pending' ? snap.docs.filter(d => ['pending', 'processing'].includes(stOf(d)))   // "open" = not yet paid/failed
+      : snap.docs.filter(d => stOf(d) === status);
     const payouts = filteredDocs.map(d => {
       const p = d.data();
       return {
@@ -430,6 +436,173 @@ router.post('/api/admin/promo-kit/send', async (req, res) => {
     console.error('/api/admin/promo-kit/send error', err);
     return res.status(500).json({ error: 'Could not send promo kit email' });
   }
+});
+
+// ══════════════ Product-based affiliate admin ══════════════
+const fail = (res, err, fallback) => {
+  if (err instanceof ActionError) return res.status(err.code).json({ error: err.message });
+  console.error(fallback, err);
+  return res.status(500).json({ error: fallback });
+};
+
+// Books: switch promotion on/off and set the commission rate per book.
+router.get('/api/admin/affiliate/products', async (req, res) => {
+  try {
+    const [catalog, overrides, settings] = await Promise.all([
+      getCatalogAll(),
+      db.collection('affiliateProducts').get(),
+      db.collection('settings').doc('affiliate').get()
+    ]);
+    const ov = {}; overrides.forEach(d => { ov[d.id] = d.data(); });
+    const defaultRate = catalog.defaultCommissionRate || 0.15;
+    const products = (catalog.products || []).map(p => ({
+      id: p.id, title: p.title, priceNGN: p.priceNGN, coverUrl: p.coverUrl,
+      enabled: p.enabled !== false,
+      customPercent: ov[p.id] && ov[p.id].commissionRate ? Math.round(ov[p.id].commissionRate * 1000) / 10 : null,
+      effectivePercent: Math.round(p.commissionRate * 1000) / 10,
+      perSale: p.commissionPerSale
+    }));
+    res.json({ products, defaultPercent: Math.round(defaultRate * 1000) / 10 });
+  } catch (err) { fail(res, err, 'Could not load books.'); }
+});
+
+router.post('/api/admin/affiliate/products/:id', async (req, res) => {
+  try {
+    const id = String(req.params.id || '');
+    const catalog = await getCatalogAll();
+    if (!(catalog.products || []).some(p => p.id === id)) throw new ActionError('Unknown book.', 404);
+    const { enabled, commissionPercent } = req.body || {};
+    const patch = { updatedAt: admin.firestore.Timestamp.now(), updatedBy: ADMIN_USER };
+    if (enabled !== undefined) patch.enabled = !!enabled;
+    if (commissionPercent !== undefined) {
+      if (commissionPercent === null || commissionPercent === '') patch.commissionRate = admin.firestore.FieldValue.delete();
+      else {
+        const pct = Number(commissionPercent);
+        if (!Number.isFinite(pct) || pct < 1 || pct > 90) throw new ActionError('Commission must be between 1% and 90%.');
+        patch.commissionRate = Math.round(pct * 10) / 1000;
+      }
+    }
+    await db.collection('affiliateProducts').doc(id).set(patch, { merge: true });
+    res.json({ ok: true });
+  } catch (err) { fail(res, err, 'Could not save that book.'); }
+});
+
+// Program settings (attribution window, hold period, default rate).
+router.get('/api/admin/affiliate/settings', async (req, res) => {
+  try {
+    const snap = await db.collection('settings').doc('affiliate').get();
+    const s = snap.exists ? snap.data() : {};
+    res.json({
+      attributionWindowDays: s.attributionWindowDays || 30,
+      commissionHoldDays: s.commissionHoldDays === undefined ? 7 : s.commissionHoldDays,
+      defaultPercent: Math.round((s.defaultCommissionRate || 0.15) * 1000) / 10
+    });
+  } catch (err) { fail(res, err, 'Could not load settings.'); }
+});
+router.post('/api/admin/affiliate/settings', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const win = Number(b.attributionWindowDays), hold = Number(b.commissionHoldDays), pct = Number(b.defaultPercent);
+    if (!Number.isInteger(win) || win < 1 || win > 365) throw new ActionError('Attribution window must be 1–365 days.');
+    if (!Number.isInteger(hold) || hold < 0 || hold > 90) throw new ActionError('Hold period must be 0–90 days.');
+    if (!Number.isFinite(pct) || pct < 1 || pct > 90) throw new ActionError('Default commission must be between 1% and 90%.');
+    await db.collection('settings').doc('affiliate').set({
+      attributionWindowDays: win, commissionHoldDays: hold, defaultCommissionRate: Math.round(pct * 10) / 1000,
+      updatedAt: admin.firestore.Timestamp.now(), updatedBy: ADMIN_USER
+    }, { merge: true });
+    res.json({ ok: true });
+  } catch (err) { fail(res, err, 'Could not save settings.'); }
+});
+
+// Commission ledger across all affiliates (sales by product, pending/confirmed/refunded, disputes).
+router.get('/api/admin/affiliate/commissions', async (req, res) => {
+  try {
+    const { status, productId, code } = req.query;
+    const flaggedOnly = req.query.flagged === '1';
+    // Single-field orderBy: no composite index. Newest 500, filtered in JS.
+    const snap = await db.collection('affiliateCommissions').orderBy('createdAt', 'desc').limit(500).get();
+    let rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (status) rows = rows.filter(r => r.status === status);
+    if (productId) rows = rows.filter(r => r.productId === productId);
+    if (code) rows = rows.filter(r => r.affiliateCode === String(code).toUpperCase());
+    if (flaggedOnly) rows = rows.filter(r => r.flagged);
+
+    const summary = { pending: { n: 0, amount: 0 }, confirmed: { n: 0, amount: 0 }, refunded: { n: 0, amount: 0 }, cancelled: { n: 0, amount: 0 }, flagged: 0 };
+    snap.docs.forEach(d => { const c = d.data(); const b = summary[c.status]; if (b) { b.n++; b.amount += c.amount || 0; } if (c.flagged) summary.flagged++; });
+
+    const codes = [...new Set(rows.slice(0, 200).map(r => r.affiliateCode))].slice(0, 60);
+    const names = {};
+    await Promise.all(codes.map(async c => { const a = await db.collection('affiliates').doc(c).get(); names[c] = a.exists ? a.data().name : c; }));
+    res.json({
+      summary,
+      commissions: rows.slice(0, 200).map(r => ({
+        id: r.id, affiliateCode: r.affiliateCode, affiliateName: names[r.affiliateCode] || r.affiliateCode,
+        productId: r.productId, book: r.bookTitle || r.productId, orderReference: r.orderReference,
+        saleAmount: r.saleAmount || 0, rate: r.rate || 0, amount: r.amount || 0, status: r.status,
+        flagged: !!r.flagged, adminNote: r.adminNote || '',
+        createdAt: pa.tsIso(r.createdAt), availableAt: pa.tsIso(r.availableAt)
+      }))
+    });
+  } catch (err) { fail(res, err, 'Could not load commissions.'); }
+});
+router.post('/api/admin/affiliate/commissions/:id/reverse', async (req, res) => {
+  try {
+    const r = await reverseCommission(String(req.params.id), String((req.body || {}).status || 'refunded'), ADMIN_USER);
+    _adminReadCache.delete('affiliates:all');
+    res.json({ ok: true, ...r });
+  } catch (err) { fail(res, err, 'Could not reverse that commission.'); }
+});
+router.post('/api/admin/affiliate/commissions/:id/confirm', async (req, res) => {
+  try {
+    const r = await confirmCommission(String(req.params.id), ADMIN_USER);
+    _adminReadCache.delete('affiliates:all');
+    res.json({ ok: true, ...r });
+  } catch (err) { fail(res, err, 'Could not confirm that commission.'); }
+});
+router.post('/api/admin/affiliate/commissions/:id/flag', async (req, res) => {
+  try {
+    const b = req.body || {};
+    res.json({ ok: true, ...(await flagCommission(String(req.params.id), b.flagged !== false, b.note, ADMIN_USER)) });
+  } catch (err) { fail(res, err, 'Could not update that commission.'); }
+});
+
+// Suspend / reactivate an affiliate. Suspended affiliates stop earning new commission, their links stop
+// counting clicks, and they can't create links or withdraw. Existing balances are untouched.
+router.post('/api/admin/affiliates/:code/status', async (req, res) => {
+  try {
+    const status = String((req.body || {}).status || '');
+    if (!['active', 'suspended'].includes(status)) throw new ActionError('Status must be active or suspended.');
+    const ref = db.collection('affiliates').doc(String(req.params.code).toUpperCase());
+    if (!(await ref.get()).exists) throw new ActionError('Affiliate not found.', 404);
+    await ref.update({ status, statusChangedAt: admin.firestore.Timestamp.now(), statusChangedBy: ADMIN_USER });
+    _adminReadCache.delete('affiliates:all');
+    res.json({ ok: true, status });
+  } catch (err) { fail(res, err, 'Could not update that affiliate.'); }
+});
+
+// Per-affiliate, per-book performance (all time).
+router.get('/api/admin/affiliates/:code/performance', async (req, res) => {
+  try {
+    const code = String(req.params.code).toUpperCase();
+    const a = await db.collection('affiliates').doc(code).get();
+    if (!a.exists) throw new ActionError('Affiliate not found.', 404);
+    const range = pa.resolveRange({ range: 'all' }, pa.tsMs(a.data().createdAt));
+    const [{ totals, byProduct }, catalog] = await Promise.all([pa.aggregate(code, range), getCatalogAll().catch(() => ({ products: [] }))]);
+    const title = {}; (catalog.products || []).forEach(p => { title[p.id] = p.title; });
+    res.json({
+      name: a.data().name, code, totals,
+      products: Object.entries(byProduct).map(([pid, v]) => ({ productId: pid, title: title[pid] || pid, ...v })).sort((x, y) => y.commission - x.commission)
+    });
+  } catch (err) { fail(res, err, 'Could not load performance.'); }
+});
+
+// Payout lifecycle: processing | paid | failed | reversed.
+router.post('/api/admin/payouts/:id/status', async (req, res) => {
+  try {
+    const r = await setPayoutStatus(String(req.params.id), String((req.body || {}).status || ''), ADMIN_USER);
+    _adminReadCache.delete('affiliates:all');
+    res.json({ ok: true, ...r });
+  } catch (err) { fail(res, err, 'Could not update that payout.'); }
 });
 
 module.exports = router;

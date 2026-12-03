@@ -381,3 +381,4 @@ router.get('/api/affiliate/upcoming-payout', requireUser, wrap(async (req, res) 
 }, 'Could not load your upcoming payout. Please try again.'));
 
 module.exports = router;
+module.exports.helpers = { resolveRange, aggregate, lagosDay, tsIso, tsMs };
