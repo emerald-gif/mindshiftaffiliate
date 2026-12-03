@@ -3,6 +3,25 @@
 Its own Render web service + its own GitHub repo, serving **affiliate.mindshiftbooks.shop**.
 Uses the same Firebase project / Firestore as the main app.
 
+## Product-based affiliate model (current)
+Affiliates pick a book on **Products**, get a unique link per book (`/review?id=<book>&aff=<linkId>`), and earn
+only when *that* book is bought. No permanent customer ownership; old `?ref=` links no longer attribute.
+
+| Piece | Where |
+|---|---|
+| Dashboard (Overview, Products, Analytics, Sales, Abandoned Checkout, Wallet, Payouts, Upcoming Payout, Payout Settings) | `public/affiliate-dashboard.html` (hash views) |
+| Dashboard API | `routes/product-affiliate.js`, `routes/affiliate.js` (`/me`, bank OTP) |
+| Click tracking, checkout validation, commissions, settlement, refunds | **main repo** `server/affiliate-attribution.js` |
+
+Commission lifecycle: **Pending** (on verified payment) -> **Confirmed** after the hold period (moves into `earned`, which the
+existing payout run pays from) -> or **Refunded/Cancelled** (reversal). Config doc `settings/affiliate`:
+`attributionWindowDays` (30), `commissionHoldDays` (7), `defaultCommissionRate` (0.15); per-book override in
+`affiliateProducts/{bookId}` = `{ enabled, commissionRate }`. Until the admin UI exists, "ours" books are eligible at the default rate.
+Refunds today: `POST /api/admin/affiliate/commissions/reverse` on the main service `{ reference, status: "refunded"|"cancelled" }`.
+
+### Go-live order
+1. Deploy the main service first (new endpoints + checkout changes). 2. Deploy this service; `PUBLIC_URL` must point at the main site (the catalog is fetched from it).
+
 ## What lives here
 | Path | What it is |
 |---|---|
@@ -11,7 +30,7 @@ Uses the same Firebase project / Firestore as the main app.
 | `routes/session.js` | `/api/session/*` cross-site login relay (same cookie + secret as main) |
 | `routes/compat.js` | Safe answers for the 3 calls the shared `auth.js` makes (`account/init`, `me/timezone`, `track`) |
 | `lib/shared.js` | Firebase init, `requireUser`, Brevo sender, payout helpers |
-| `public/` | The 5 affiliate pages, `affiliate-glass.*`, plus copies of `auth.js`, `theme.js`, `theme.css`, logos/images |
+| `public/` | The affiliate pages, `affiliate-glass.*`, plus copies of `auth.js`, `theme.js`, `theme.css`, logos/images |
 
 ## What stays in the MAIN service (on purpose, for now)
 - Commission crediting inside `fulfillOrder` (writes `affiliates/{code}` on every sale)

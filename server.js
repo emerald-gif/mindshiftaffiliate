@@ -40,19 +40,26 @@ app.use('/api/', rateLimit({
 app.use(require('./routes/session'));
 app.use(require('./routes/compat'));
 app.use(require('./routes/affiliate'));
+app.use(require('./routes/product-affiliate'));
 
 // Pages. Served at both /dashboard and /affiliate/dashboard because the pages link both ways.
 const PAGES = {
   '': 'affiliate.html',
   '/apply': 'affiliate-apply.html',
-  '/dashboard': 'affiliate-dashboard.html',
-  '/payout': 'payout.html',
-  '/readers': 'affiliate-readers.html'
+  '/dashboard': 'affiliate-dashboard.html'
 };
 Object.entries(PAGES).forEach(([route, file]) => {
   const send = (req, res) => res.sendFile(path.join(__dirname, 'public', file));
   app.get(route || '/', send);
   app.get('/affiliate' + route, send);
+});
+
+// Old pages now live inside the dashboard (hash views). Keep their URLs working.
+//   /payout  -> Wallet      /readers -> Overview (customers are no longer "owned" by an affiliate)
+const MOVED = { '/payout': '/affiliate/dashboard#wallet', '/readers': '/affiliate/dashboard#overview' };
+Object.entries(MOVED).forEach(([from, to]) => {
+  app.get(from, (req, res) => res.redirect(301, to));
+  app.get('/affiliate' + from, (req, res) => res.redirect(301, to));
 });
 
 // Static assets (auth.js, theme.js, css, images). Pages above are explicit routes, so no index.
