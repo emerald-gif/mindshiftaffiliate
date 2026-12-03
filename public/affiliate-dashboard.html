@@ -653,21 +653,37 @@ a.browse:hover svg{transform:translateX(2px);}
   }
   const empty = (msg) => `<div class="empty" style="margin:18px 22px 0">${msg}</div>`;
 
-  // Guards against a slow response painting over a newer screen.
+  // Guards against a slow response painting over a newer screen. Screens are cached (stale-while-revalidate):
+  // a screen you've seen (or that was prefetched after sign-in) paints instantly, then quietly refreshes.
+  const API_CACHE = {};
   let renderToken = 0;
-  async function load(fn, paint) {
+  async function load(a, b, c) {
+    let key = null, fn = a, paint = b;
+    if (typeof a === 'string') { key = a; fn = b; paint = c; }
     const my = ++renderToken;
-    skeleton();
+    const hit = key ? API_CACHE[key] : null;
+    const fresh = !!(hit && Date.now() - hit.at < 10 * 60 * 1000);
+    if (fresh) { try { paint(hit.data); decorate(); } catch (_) {} } else skeleton();
     try {
       const data = await fn();
+      if (key) API_CACHE[key] = { at: Date.now(), data };
       if (my !== renderToken) return;
+      const typing = fresh && document.getElementById('dsQ') && document.getElementById('dsQ').value;
+      if (fresh && (typing || JSON.stringify(hit.data) === JSON.stringify(data))) return;   // nothing new / don't disturb a search
       if (data && data.suspended && AFFILIATE) AFFILIATE.status = 'suspended';
       paint(data);
       decorate();
     } catch (err) {
-      if (my !== renderToken) return;
-      showError(err, () => load(fn, paint));
+      if (my !== renderToken || fresh) return;
+      showError(err, () => load(a, b, c));
     }
+  }
+  // Warm the cache for the main screens right after sign-in, in parallel.
+  function prefetch() {
+    ['/api/affiliate/products', '/api/affiliate/overview', '/api/affiliate/sales', '/api/affiliate/wallet', '/api/affiliate/payouts',
+     '/api/affiliate/upcoming-payout', '/api/affiliate/abandoned', '/api/affiliate/analytics?range=30d'].forEach(p => {
+      if (!API_CACHE[p]) api(p).then(d => { if (!API_CACHE[p]) API_CACHE[p] = { at: Date.now(), data: d }; }).catch(() => {});
+    });
   }
 
   // ── Router ──
@@ -726,7 +742,7 @@ a.browse:hover svg{transform:translateX(2px);}
 
   // ── Overview ──
   function renderOverview() {
-    load(() => api('/api/affiliate/overview'), (o) => {
+    load('/api/affiliate/overview', () => api('/api/affiliate/overview'), (o) => {
       const first = (o.name || '').trim().split(/\s+/)[0] || 'there';
       const s = o.summary, p = o.performance, a = o.activity, w = AFFILIATE;
       const section = (title, rows, emptyMsg, link) => `
@@ -796,7 +812,7 @@ a.browse:hover svg{transform:translateX(2px);}
     </div>`;
   }
   function renderProducts() {
-    load(() => api('/api/affiliate/products'), (d) => {
+    load('/api/affiliate/products', () => api('/api/affiliate/products'), (d) => {
       PRODUCTS_CACHE = d;
       const cats = [...new Set(d.products.map(p => p.category))].sort();
       dataScreen({
@@ -912,7 +928,7 @@ a.browse:hover svg{transform:translateX(2px);}
   let analyticsCustom = { from: '', to: '' };
   function renderAnalytics(rangeKey) {
     const qs = rangeKey === 'custom' ? `?range=custom&from=${analyticsCustom.from}&to=${analyticsCustom.to}` : `?range=${rangeKey}`;
-    load(() => api('/api/affiliate/analytics' + qs), (d) => {
+    load('/api/affiliate/analytics' + qs, () => api('/api/affiliate/analytics' + qs), (d) => {
       const m = d.metrics, FILTERS = [['7d', 'Last 7 days'], ['30d', 'Last 30 days'], ['90d', 'Last 90 days'], ['all', 'All time'], ['custom', 'Custom dates']];
       const maxEarn = Math.max(1, ...d.products.map(p => p.earnings));
       main.innerHTML = `
@@ -1053,7 +1069,7 @@ a.browse:hover svg{transform:translateX(2px);}
   }
   const reversed = (s) => s === 'Refunded' || s === 'Cancelled';
   function renderSales() {
-    load(() => api('/api/affiliate/sales'), (d) => {
+    load('/api/affiliate/sales', () => api('/api/affiliate/sales'), (d) => {
       dataScreen({
         tabs: salesTabs('sales'), title: 'Sales', file: 'sales',
         sub: 'All sales made through your book links.',
@@ -1081,7 +1097,7 @@ a.browse:hover svg{transform:translateX(2px);}
     });
   }
   function renderAbandoned() {
-    load(() => api('/api/affiliate/abandoned'), (d) => {
+    load('/api/affiliate/abandoned', () => api('/api/affiliate/abandoned'), (d) => {
       dataScreen({
         tabs: salesTabs('abandoned'), title: 'Abandoned Checkout', file: 'abandoned-checkouts',
         sub: 'People who started checking out a book from your link but didn’t finish. Customer details are never shown.',
@@ -1106,7 +1122,7 @@ a.browse:hover svg{transform:translateX(2px);}
 
   // ── Wallet ──
   function renderWallet() {
-    load(() => api('/api/affiliate/wallet'), (d) => {
+    load('/api/affiliate/wallet', () => api('/api/affiliate/wallet'), (d) => {
       const w = d.wallet;
       const payNote = isSuspended() ? 'Payouts are paused while your account is suspended.'
         : !d.hasBank ? 'Add your bank details in Payout Settings so we can pay you.'
@@ -1135,7 +1151,7 @@ a.browse:hover svg{transform:translateX(2px);}
 
   // ── Payouts ──
   function renderPayouts() {
-    load(() => api('/api/affiliate/payouts'), (d) => {
+    load('/api/affiliate/payouts', () => api('/api/affiliate/payouts'), (d) => {
       dataScreen({
         title: 'Payouts', file: 'payouts', sub: 'Every payout sent, or on its way, to your bank account.',
         rows: d.payouts, placeholder: 'Search reference or bank…',
@@ -1163,7 +1179,7 @@ a.browse:hover svg{transform:translateX(2px);}
 
   // ── Upcoming payout ──
   function renderUpcoming() {
-    load(() => api('/api/affiliate/upcoming-payout'), (u) => {
+    load('/api/affiliate/upcoming-payout', () => api('/api/affiliate/upcoming-payout'), (u) => {
       const before = `
         <div class="ds-prog"><div class="ds-prog-top"><span>Progress to ${money(u.minPayout)} minimum</span><b>${Math.round(u.progress * 100)}%</b></div>
           <div class="prog" style="margin-top:8px"><i style="width:${Math.round(u.progress * 100)}%"></i></div>
@@ -1558,7 +1574,7 @@ a.browse:hover svg{transform:translateX(2px);}
       // Lets the storefront skip counting this affiliate's own visits to their link.
       try { if (AFFILIATE.code) localStorage.setItem('msb_own_aff_code', AFFILIATE.code); } catch (_) {}
       // Only redraw if something actually changed (and never under the bank flow).
-      if (!bankFlowEl && !routedOnce) { routedOnce = true; route(); }
+      if (!bankFlowEl && !routedOnce) { routedOnce = true; route(); setTimeout(prefetch, 250); }
     } catch (e) {
       if (!cachedMe) main.innerHTML = `<div class="empty">Could not load your dashboard. Please refresh the page.</div>`;
     }
