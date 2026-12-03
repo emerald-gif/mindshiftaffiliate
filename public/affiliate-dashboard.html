@@ -557,7 +557,7 @@ a.browse:hover svg{transform:translateX(2px);}
   const SUPPORT_EMAIL = 'contact@mindshiftbooks.shop';
   function suspendedBanner() {
     return `<div class="susp-banner" id="suspBanner" role="alert"><b>Your affiliate account is suspended</b>
-      <p>While it’s suspended you can’t promote books, create or copy links, or withdraw, and new sales won’t earn commission. Your earnings history and balance are safe. If you think this is a mistake, please reach out to us.</p>
+      <p>While it’s suspended you can’t promote books or create or copy links, payouts are paused, and new sales won’t earn commission. Your earnings history and balance are safe. If you think this is a mistake, please reach out to us.</p>
       <a href="mailto:${SUPPORT_EMAIL}?subject=Affiliate%20account%20suspended">Contact support</a></div>`;
   }
   // Called after every screen paints.
@@ -744,7 +744,7 @@ a.browse:hover svg{transform:translateX(2px);}
   function balanceNote(a) {
     const min = a.minPayout || 5000, avail = a.availableBalance || 0, queued = a.pendingPayout || 0;
     if (queued > 0) return `${money(queued)} is queued for payout.`;
-    if (avail >= min) return 'You’ve cleared the minimum — you can withdraw, or it goes out in the next payout run.';
+    if (avail >= min) return 'You’ve cleared the minimum — it will be paid out in the next Monday run.';
     return `${money(Math.max(0, min - avail))} more to reach the ${money(min)} minimum payout.`;
   }
 
@@ -966,11 +966,13 @@ a.browse:hover svg{transform:translateX(2px);}
   function renderWallet() {
     load(() => api('/api/affiliate/wallet'), (d) => {
       const w = d.wallet;
-      const reason = isSuspended() ? 'Withdrawals are unavailable while your account is suspended.' : !d.hasBank ? 'Add your bank details in Payout Settings to withdraw.'
-        : w.queuedPayout > 0 ? `${money(w.queuedPayout)} is already queued for payout.`
-        : w.canWithdraw ? '' : `${money(w.remainingToMinimum)} more to reach the ${money(w.minPayout)} minimum.`;
+      const payNote = isSuspended() ? 'Payouts are paused while your account is suspended.'
+        : !d.hasBank ? 'Add your bank details in Payout Settings so we can pay you.'
+        : w.queuedPayout > 0 ? `${money(w.queuedPayout)} is queued and will be sent to your bank account.`
+        : w.availableBalance >= w.minPayout ? `You’ve reached the minimum — ${money(w.availableBalance)} will be paid to your bank account on ${fmtDate(w.nextPayoutDate + 'T00:00:00Z')}.`
+        : `Payouts are sent automatically every Monday once you reach ${money(w.minPayout)}. ${money(w.remainingToMinimum)} to go.`;
       main.innerHTML = `
-        ${hero('Wallet', 'Your earnings', 'Commission becomes available once a sale is confirmed.')}
+        ${hero('Wallet', 'Your earnings', 'Commission becomes available once a sale is confirmed. Payouts go out every Monday.')}
         <div class="bal-card" style="cursor:default">
           <div class="bal-top"><div class="bal-ico">${ICON.wallet}</div>
             <div class="bal-info"><div class="bal-lbl">Available balance</div><div class="bal-val">${money(w.availableBalance)}</div></div></div>
@@ -983,30 +985,12 @@ a.browse:hover svg{transform:translateX(2px);}
           <div class="metric"><div class="v">${money(w.totalPaidOut)}</div><div class="l">Total paid out</div></div>
           <div class="metric"><div class="v">${money(w.minPayout)}</div><div class="l">Minimum payout</div></div>
         </div>
-        <div class="blk">
-          <button type="button" class="save-btn" id="wdBtn" style="margin:0" ${w.canWithdraw ? '' : 'disabled'}>Withdraw ${w.canWithdraw ? money(w.availableBalance) : ''}</button>
-          ${reason ? `<div class="note" style="margin:10px 0 0">${escapeHtml(reason)}</div>` : ''}
-          <div class="save-msg" id="wdMsg"></div>
-        </div>
+        <div class="note">${escapeHtml(payNote)}</div>
         <div class="qa-row" style="margin-bottom:40px">
           <a class="qa" href="#payouts" data-go="#payouts">Payouts</a>
           <a class="qa" href="#upcoming" data-go="#upcoming">Upcoming Payout</a>
           <a class="qa" href="#settings" data-go="#settings">Payout Settings</a>
         </div>`;
-      const btn = document.getElementById('wdBtn');
-      if (w.canWithdraw) btn.addEventListener('click', async () => {
-        if (!confirm(`Request a payout of ${money(w.availableBalance)} to your saved bank account?`)) return;
-        const msg = document.getElementById('wdMsg');
-        btn.disabled = true; btn.textContent = 'Requesting…'; msg.className = 'save-msg';
-        try {
-          const r = await api('/api/affiliate/withdraw', { method: 'POST', body: {} });
-          AFFILIATE.pendingPayout = (AFFILIATE.pendingPayout || 0) + r.amount;
-          go('#payouts');
-        } catch (err) {
-          btn.disabled = false; btn.textContent = 'Withdraw ' + money(w.availableBalance);
-          msg.textContent = err.message; msg.className = 'save-msg err';
-        }
-      });
     });
   }
 
