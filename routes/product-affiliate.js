@@ -367,5 +367,16 @@ router.get('/api/affiliate/upcoming-payout', requireUser, wrap(async (req, res) 
   });
 }, 'Could not load your upcoming payout. Please try again.'));
 
+// Public (no sign-in): books + commission info for the landing page's book grid and earnings calculator.
+router.get('/api/affiliate/public-catalog', async (req, res) => {
+  try {
+    const c = await getCatalog();
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json({ products: c.products || [], attributionWindowDays: c.attributionWindowDays, holdDays: c.holdDays });
+  } catch (e) {
+    res.status(503).json({ error: 'Book details are unavailable right now.' });
+  }
+});
+
 module.exports = router;
 module.exports.helpers = { resolveRange, aggregate, lagosDay, tsIso, tsMs };
