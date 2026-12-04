@@ -156,12 +156,14 @@ a.browse.back:hover svg{transform:translateX(-2px);}
   display:flex;align-items:center;justify-content:center;
   font-weight:800;font-size:1rem;text-transform:uppercase;
 }
+.acct-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;}
 .acct-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
 .acct-label{font-size:0.68rem;font-weight:700;color:var(--c-mute,#94a3b8);text-transform:uppercase;letter-spacing:0.05em;}
 .acct-email{
   font-size:0.88rem;font-weight:700;color:var(--primary);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.acct-sub{font-size:0.74rem;font-weight:500;color:var(--c-mute,#94a3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .acct-switch{
   flex-shrink:0;font-size:0.78rem;font-weight:700;color:var(--indigo);
   background:var(--c-tonal,#eef2ff);border:none;padding:8px 13px;border-radius:999px;cursor:pointer;
@@ -253,9 +255,17 @@ a.browse.back:hover svg{transform:translateX(-2px);}
     `;
   }
 
-  function renderApplicationForm(user) {
-    const email = (user.email || 'your account').replace(/</g, '&lt;');
-    const initial = (user.email || '?').trim().charAt(0).toUpperCase();
+  function renderApplicationForm(user, profile) {
+    const esc = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    profile = profile || {};
+    const email = esc(user.email || 'your account');
+    // Prefer the name/photo from the main MindShift profile; fall back to the sign-in profile.
+    const displayName = esc(profile.name || user.displayName || (user.email || '').split('@')[0] || 'Your account');
+    const photo = profile.photo || user.photoURL || '';
+    const initial = (profile.name || user.displayName || user.email || '?').trim().charAt(0).toUpperCase();
+    const avatarInner = photo
+      ? `<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(initial)}'))">`
+      : initial;
     wrap.innerHTML = `
       <div class="top">
         <div class="icon"><img src="/MINDSHIFTAFFILIATE.jpg" alt="MindShift Books" style="width:100%;height:100%;object-fit:cover;border-radius:16px;"></div>
@@ -263,10 +273,11 @@ a.browse.back:hover svg{transform:translateX(-2px);}
         <p>Just enough info to get you your reading list link and pay you correctly.</p>
       </div>
       <div class="acct-strip">
-        <div class="acct-avatar">${initial}</div>
+        <div class="acct-avatar" id="acctAvatar">${avatarInner}</div>
         <div class="acct-info">
           <span class="acct-label">Applying as</span>
-          <span class="acct-email" title="${email}">${email}</span>
+          <span class="acct-email" title="${displayName}">${displayName}</span>
+          <span class="acct-sub" title="${email}">${email}</span>
         </div>
         <button type="button" class="acct-switch" id="switchAcctLink">Switch</button>
       </div>
@@ -294,26 +305,8 @@ a.browse.back:hover svg{transform:translateX(-2px);}
               <input id="affHandle" type="text" placeholder="@yourhandle or a link">
             </div>
           </div>
-          <hr class="form-divider">
-          <div class="form-section">
-            <div class="section-label">Get paid</div>
-            <div class="field-row">
-              <div class="field">
-                <label for="affBankName">Bank name</label>
-                <input id="affBankName" type="text" placeholder="e.g. GTBank" required>
-              </div>
-              <div class="field">
-                <label for="affAccNum">Account number</label>
-                <input id="affAccNum" type="text" inputmode="numeric" placeholder="10 digits" required>
-              </div>
-            </div>
-            <div class="field">
-              <label for="affAccName">Account name</label>
-              <input id="affAccName" type="text" placeholder="Name on the account" required>
-            </div>
-          </div>
-          <button type="submit" class="submit-btn" id="affSubmitBtn">Get My Affiliate Link ${ICONS.arrow}</button>
-          <div class="trust-line">${ICONS.spark} Your bank details are only used to pay your commissions</div>
+          <button type="submit" class="submit-btn" id="affSubmitBtn">Join as an Affiliate ${ICONS.arrow}</button>
+          <div class="trust-line">${ICONS.spark} You can add your payout details later in your wallet</div>
         </form>
       </div>
     `;
@@ -336,7 +329,7 @@ a.browse.back:hover svg{transform:translateX(-2px);}
       e.preventDefault();
       errorBox.style.display = 'none';
       submitBtn.disabled = true;
-      submitBtn.innerHTML = 'Setting up your link…';
+      submitBtn.innerHTML = 'Setting up your account…';
       try {
         const token = await window.MSBAuth.getIdToken();
         const res = await fetch('/api/affiliate/apply', {
@@ -345,10 +338,7 @@ a.browse.back:hover svg{transform:translateX(-2px);}
           body: JSON.stringify({
             phone: document.getElementById('affPhone').value.trim(),
             platform: document.getElementById('affPlatform').value,
-            handle: document.getElementById('affHandle').value.trim(),
-            bankName: document.getElementById('affBankName').value.trim(),
-            accountNumber: document.getElementById('affAccNum').value.trim(),
-            accountName: document.getElementById('affAccName').value.trim()
+            handle: document.getElementById('affHandle').value.trim()
           })
         });
         const data = await res.json();
@@ -358,7 +348,7 @@ a.browse.back:hover svg{transform:translateX(-2px);}
         errorText.textContent = err.message;
         errorBox.style.display = 'flex';
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `Get My Affiliate Link ${ICONS.arrow}`;
+        submitBtn.innerHTML = `Join as an Affiliate ${ICONS.arrow}`;
       }
     });
   }
@@ -373,7 +363,7 @@ a.browse.back:hover svg{transform:translateX(-2px);}
         window.location.href = '/affiliate/dashboard';
         return;
       }
-      renderApplicationForm(user);
+      renderApplicationForm(user, data && data.profile);
     } catch (e) {
       renderApplicationForm(user);
     }
