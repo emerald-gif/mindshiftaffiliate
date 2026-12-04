@@ -101,6 +101,10 @@ a.browse:hover svg{transform:translateX(2px);}
 .sidebar-foot a:active{transform:scale(.98);}
 .sidebar-foot a svg{width:16px;height:16px;transition:transform .2s ease;}
 .sidebar-foot a:hover svg{transform:translateX(-2px);}
+.sidebar-foot .sb-logout{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 14px;border-radius:999px;background:transparent;border:1px solid var(--c-line,#e2e8f0);color:#dc2626;font:inherit;font-weight:700;font-size:0.88rem;cursor:pointer;transition:transform .15s ease,background .15s ease;}
+.sidebar-foot .sb-logout:hover{background:rgba(220,38,38,.07);}
+.sidebar-foot .sb-logout:active{transform:scale(.98);}
+.sidebar-foot .sb-logout svg{width:16px;height:16px;}
 
 /* ── HERO ── */
 .hero{padding:32px 22px 4px;}
@@ -486,10 +490,14 @@ a.browse:hover svg{transform:translateX(2px);}
     </button>
   </div>
   <div class="sidebar-foot">
-    <a href="/books">
+    <a href="https://mindshiftbooks.shop/home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-      Back to store
+      Back to home
     </a>
+    <button type="button" id="sbLogout" class="sb-logout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Log out
+    </button>
   </div>
 </div>
 
@@ -1605,6 +1613,13 @@ a.browse:hover svg{transform:translateX(2px);}
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !menu.hidden){ close(); btn.focus(); } });
   window.addEventListener('msb-theme',sync);
 })();
+</script>
+<script>
+document.getElementById('sbLogout').addEventListener('click', async function () {
+  this.disabled = true;
+  try { await window.MSBAuth.signOut(); } catch (e) {}
+  window.location.href = '/affiliate';
+});
 </script>
 </body>
 </html>

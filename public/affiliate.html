@@ -30,7 +30,7 @@ nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-f
 nav .w{display:flex;align-items:center;gap:22px;height:64px}.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.logo img{width:32px;height:32px;border-radius:8px}
 .logo small{font-weight:700;font-size:.72rem;color:var(--blue);background:#e8efff;padding:2px 8px;border-radius:99px;letter-spacing:0}
 nav .lk{display:flex;gap:20px;margin-left:12px;color:var(--mut);font-weight:600;font-size:.95rem}nav .lk a:hover{color:var(--ink)}nav .cta{margin-left:auto;display:flex;gap:10px;align-items:center}
-nav .btn{min-height:40px;padding:0 18px;font-size:.92rem}.si{font-weight:700;padding:0 8px}
+nav .btn{min-height:40px;padding:0 18px;font-size:.92rem}.si{font-weight:700;padding:0 8px}.si.lo{background:none;border:0;font:inherit;font-weight:700;color:var(--mut);cursor:pointer}.si.lo:hover{color:var(--ink)}
 .hero{padding:56px 0 40px;background:linear-gradient(180deg,var(--bg),#fff);overflow-x:clip}.hero .w{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
 .hero .lead{margin:18px 0 26px}.acts{display:flex;gap:12px;flex-wrap:wrap}.fine{color:var(--mut);font-size:.88rem;margin-top:14px}
 .eyb{display:inline-flex;align-items:center;gap:8px;padding:6px 16px;margin-bottom:18px;border-radius:99px;background:#e8efff;color:var(--bd);font-weight:700;font-size:.86rem}
@@ -95,7 +95,7 @@ background:radial-gradient(circle at 88% 58%,rgba(255,255,255,.26),transparent 4
 <body>
 <nav><div class="w"><a class="logo" href="https://mindshiftbooks.shop/"><img src="/MINDSHIFT.jpg" alt="">MindShift Books <small>Affiliate</small></a>
 <div class="lk"><a href="#books">Books</a><a href="#earn-calc">Earnings</a><a href="#how">How it works</a><a href="#dashboard">Dashboard</a><a href="#faq">FAQ</a></div>
-<div class="cta"><a class="si" href="/affiliate/dashboard">Sign in</a><a class="btn p" href="/affiliate/apply">Become an affiliate</a></div></div></nav>
+<div class="cta" id="navCta"><a class="si" href="/affiliate/dashboard">Sign in</a><a class="btn p" href="/affiliate/apply">Become an affiliate</a></div></div></nav>
 
 <header class="hero"><div class="w"><div>
 <span class="eyb">MindShift Affiliate Program</span>
@@ -239,6 +239,39 @@ background:radial-gradient(circle at 88% 58%,rgba(255,255,255,.26),transparent 4
     document.getElementById('cSub').textContent='Join to see each book\'s commission.';
   });
   sel.addEventListener('change',calc);n.addEventListener('input',calc);
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="/auth.js"></script>
+<script>
+/* Signed in on the main MindShift site ≠ an affiliate. Only switch the page to
+   "Go to dashboard" / "Log out" once /api/affiliate/me says this account has actually
+   applied. Everyone else (logged out, or signed in on the store only) keeps the normal
+   Sign in / Become an affiliate buttons. */
+(function(){
+  if(!window.MSBAuth) return;
+  window.MSBAuth.onAuthReady(async function(user){
+    if(!user) return;
+    try{
+      var token=await window.MSBAuth.getIdToken();
+      var r=await fetch('/api/affiliate/me',{headers:{Authorization:'Bearer '+token}});
+      var d=await r.json();
+      if(!d||!d.affiliate) return;
+      var cta=document.getElementById('navCta');
+      if(cta) cta.innerHTML='<button type="button" class="si lo" id="navLogout">Log out</button><a class="btn p" href="/affiliate/dashboard">Go to dashboard</a>';
+      document.querySelectorAll('a[href="/affiliate/apply"]').forEach(function(a){
+        a.setAttribute('href','/affiliate/dashboard');
+        if(a.textContent.trim()) a.textContent='Go to dashboard';
+      });
+      var lo=document.getElementById('navLogout');
+      if(lo) lo.addEventListener('click',async function(){
+        lo.disabled=true;
+        try{await window.MSBAuth.signOut();}catch(e){}
+        window.location.reload();
+      });
+    }catch(e){}
+  });
 })();
 </script>
 </body>
