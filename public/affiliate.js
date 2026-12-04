@@ -118,11 +118,8 @@ router.get('/api/affiliate/code-info/:code', async (req, res) => {
 router.post('/api/affiliate/apply', requireUser, async (req, res) => {
   try {
     if (!db) return res.status(500).json({ error: 'Database unavailable' });
-    const { phone, bankName, accountNumber, accountName, platform, handle } = req.body || {};
+    const { phone, platform, handle } = req.body || {};
     if (!phone || !String(phone).trim()) return res.status(400).json({ error: 'Phone number is required.' });
-    if (!bankName || !String(bankName).trim()) return res.status(400).json({ error: 'Bank name is required.' });
-    if (!accountNumber || !String(accountNumber).trim()) return res.status(400).json({ error: 'Account number is required.' });
-    if (!accountName || !String(accountName).trim()) return res.status(400).json({ error: 'Account name is required.' });
 
     // Already an affiliate? Return their existing profile instead of making
     // a second one — this endpoint is safe to call more than once.
@@ -141,11 +138,7 @@ router.post('/api/affiliate/apply', requireUser, async (req, res) => {
       name: name || 'Affiliate',
       email: req.userEmail,
       phone: String(phone).trim().slice(0, 30),
-      bank: {
-        bankName: String(bankName).trim().slice(0, 80),
-        accountNumber: String(accountNumber).trim().slice(0, 20),
-        accountName: String(accountName).trim().slice(0, 120)
-      },
+      bank: null, // added later from Payout Settings (OTP-verified)
       platform: (platform && String(platform).trim().slice(0, 40)) || 'Other',
       handle: (handle && String(handle).trim().slice(0, 200)) || null,
       status: 'active',
@@ -170,7 +163,19 @@ router.post('/api/affiliate/apply', requireUser, async (req, res) => {
 router.get('/api/affiliate/me', requireUser, async (req, res) => {  try {
     if (!db) return res.status(500).json({ error: 'Database unavailable' });
     const q = await db.collection('affiliates').where('uid', '==', req.uid).limit(1).get();
-    if (q.empty) return res.json({ affiliate: null });
+    if (q.empty) {
+      // Not an affiliate yet — send back their main-site profile (name + photo) so the
+      // apply page can show who they're applying as.
+      let profile = { name: req.userName || null, photo: null };
+      try {
+        const u = await db.collection('users').doc(req.uid).get();
+        if (u.exists) {
+          const d = u.data();
+          profile = { name: d.name || profile.name, photo: d.photo || null };
+        }
+      } catch (e) { /* non-fatal — client falls back to the sign-in profile */ }
+      return res.json({ affiliate: null, profile });
+    }
     const doc = q.docs[0];
     const data = doc.data();
 
@@ -227,6 +232,10 @@ router.post('/api/affiliate/bank/otp', requireUser, async (req, res) => {
     if (q.empty) return res.status(404).json({ error: 'You are not registered as an affiliate.' });
     const doc = q.docs[0];
     const data = doc.data();
+
+    if ((data.status || 'active') !== 'active') {
+      return res.status(403).json({ code: 'suspended', error: 'Your affiliate account is suspended, so payout details can\'t be changed. Contact contact@mindshiftbooks.shop if you think this is a mistake.' });
+    }
 
     if ((data.pendingPayout || 0) > 0) {
       return res.status(409).json({ error: 'You have a payout queued for this Monday, so your bank details are locked until it\'s paid out. You can update them right after.' });
@@ -291,6 +300,10 @@ router.post('/api/affiliate/bank/otp/verify', requireUser, async (req, res) => {
     const doc = q.docs[0];
     const data = doc.data();
 
+    if ((data.status || 'active') !== 'active') {
+      return res.status(403).json({ code: 'suspended', error: 'Your affiliate account is suspended, so payout details can\'t be changed. Contact contact@mindshiftbooks.shop if you think this is a mistake.' });
+    }
+
     if ((data.pendingPayout || 0) > 0) {
       return res.status(409).json({ error: 'You have a payout queued for this Monday, so your bank details are locked until it\'s paid out. You can update them right after.' });
     }
@@ -346,6 +359,10 @@ router.put('/api/affiliate/bank', requireUser, async (req, res) => {
     if (q.empty) return res.status(404).json({ error: 'You are not registered as an affiliate.' });
     const doc = q.docs[0];
     const data = doc.data();
+
+    if ((data.status || 'active') !== 'active') {
+      return res.status(403).json({ code: 'suspended', error: 'Your affiliate account is suspended, so payout details can\'t be changed. Contact contact@mindshiftbooks.shop if you think this is a mistake.' });
+    }
 
     if ((data.pendingPayout || 0) > 0) {
       return res.status(409).json({ error: 'You have a payout queued for this Monday, so your bank details are locked until it\'s paid out. You can update them right after.' });

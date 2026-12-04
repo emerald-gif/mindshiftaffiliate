@@ -1,0 +1,107 @@
+// lib/payouts.js
+// Weekly Monday payout batch — moved from the main service. Runs here now; the main service
+// no longer has a scheduler. The "already ran this week" lock is a Firestore TRANSACTION so
+// two ticks (or two instances) can never both generate the batch.
+const { admin, db, lagosNow, AFFILIATE_MIN_PAYOUT } = require('./shared');
+
+const PAYOUT_TIMEZONE = 'Africa/Lagos';
+
+// ISO week key (e.g. "2026-W08") used to make sure the Monday batch job
+// only ever runs once per week, even if the server restarts multiple times
+// on a Monday or the hourly check ticks more than once.
+function isoWeekKey(date) {
+  const d = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+// Scans every affiliate, queues a pending payout for anyone whose available
+// balance (earned - paidOut - already-pending) has reached the ₦5,000
+// minimum, and marks that amount as pending on their record so it isn't
+// queued a second time next week. Safe to call more than once — affiliates
+// already at ₦0 available are simply skipped.
+async function generateWeeklyPayouts() {
+  if (!db) return { generated: 0, totalAmount: 0 };
+  const snap = await db.collection('affiliates').get();
+  let generated = 0, totalAmount = 0;
+  const batch = db.batch();
+  const now = admin.firestore.Timestamp.now();
+
+  snap.docs.forEach(doc => {
+    const a = doc.data();
+    if ((a.status || 'active') !== 'active') return;   // suspended affiliates are not paid out until an admin reactivates them
+    const earned = a.earned || 0;
+    const paidOut = a.paidOut || 0;
+    const pendingPayout = a.pendingPayout || 0;
+    const available = earned - paidOut - pendingPayout;
+    if (available < AFFILIATE_MIN_PAYOUT) return;
+    // No bank details yet → don't queue (a queued payout also locks bank edits). Picked up once they add them.
+    if (!a.bank || !a.bank.accountNumber) return;
+
+    const payoutRef = db.collection('payouts').doc();
+    batch.set(payoutRef, {
+      affiliateCode: doc.id,
+      affiliateName: a.name || 'Affiliate',
+      amount: available,
+      bank: a.bank || null,
+      status: 'pending',
+      createdAt: now
+    });
+    batch.update(doc.ref, {
+      pendingPayout: admin.firestore.FieldValue.increment(available)
+    });
+    generated += 1;
+    totalAmount += available;
+  });
+
+  if (generated > 0) await batch.commit();
+  return { generated, totalAmount };
+}
+
+// Hourly check: if it's Monday in Lagos and this week's batch hasn't run
+// yet, run it. Backed by a Firestore doc (not just an in-memory flag) so a
+// server restart on a Monday doesn't trigger a duplicate batch.
+async function maybeRunWeeklyPayoutCheck() {
+  if (!db) return;
+  try {
+    const now = lagosNow();
+    if (now.getUTCDay() !== 1) return; // only Mondays (Lagos-shifted clock)
+    const weekKey = isoWeekKey(now);
+    const stateRef = db.collection('meta').doc('payoutSchedule');
+
+    // Atomically claim this week. Only one caller can ever get `claimed === true`.
+    let previousWeek = null;
+    const claimed = await db.runTransaction(async tx => {
+      const doc = await tx.get(stateRef);
+      const data = doc.exists ? doc.data() : {};
+      if (data.lastRunWeek === weekKey) return false;
+      previousWeek = data.lastRunWeek || null;
+      tx.set(stateRef, { lastRunWeek: weekKey, claimedAt: admin.firestore.Timestamp.now() }, { merge: true });
+      return true;
+    });
+    if (!claimed) return;
+
+    try {
+      const result = await generateWeeklyPayouts();
+      await stateRef.set({ lastRunAt: admin.firestore.Timestamp.now(), lastRunResult: result }, { merge: true });
+      console.log('[payouts] Monday batch generated:', result);
+    } catch (err) {
+      // Release the claim so the next hourly tick retries instead of silently skipping the week.
+      await stateRef.set({ lastRunWeek: previousWeek }, { merge: true }).catch(() => null);
+      throw err;
+    }
+  } catch (err) {
+    console.error('[payouts] weekly check failed', err);
+  }
+}
+
+function startPayoutScheduler() {
+  if (!db) return;
+  maybeRunWeeklyPayoutCheck();                              // covers "service restarted mid-Monday"
+  setInterval(maybeRunWeeklyPayoutCheck, 60 * 60 * 1000);   // then hourly
+}
+
+module.exports = { generateWeeklyPayouts, startPayoutScheduler };
