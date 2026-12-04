@@ -384,6 +384,19 @@ a.browse:hover svg{transform:translateX(2px);}
 .susp-banner a{display:inline-block;padding:9px 16px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:.82rem;text-decoration:none;}
 .save-btn.off{opacity:.55;pointer-events:none;}
 /* ── Compact data screens (Sales / Abandoned / Payouts / Upcoming) ── */
+.bank-nudge{display:none;margin:14px 22px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--c-line-warn,#fcd9a8);background:var(--c-warn-bg,#fff7ea);align-items:center;gap:12px;}
+.bank-nudge.show{display:flex;}
+.bank-nudge .bn-txt{flex:1;min-width:0;}
+.bank-nudge b{display:block;font-size:.9rem;font-weight:800;color:var(--primary);}
+.bank-nudge span{display:block;font-size:.78rem;line-height:1.4;color:var(--c-sub2,#64748b);margin-top:2px;}
+.bank-nudge button{flex-shrink:0;border:0;border-radius:99px;padding:10px 16px;background:var(--blue,#1d5bff);color:#fff;font:inherit;font-weight:700;font-size:.82rem;cursor:pointer;}
+.bank-empty .be-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--c-warn-bg,#fff7ea);border:1px solid var(--c-line-warn,#fcd9a8);font-size:.84rem;line-height:1.45;color:var(--primary);margin-bottom:16px;}
+.bank-empty .be-note b{font-weight:800;}
+.bank-empty ol{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:12px;}
+.bank-empty li{display:flex;gap:12px;align-items:flex-start;}
+.bank-empty li i{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--c-tonal,rgba(29,91,255,.10));color:var(--blue,#1d5bff);display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:.8rem;}
+.bank-empty li b{display:block;font-size:.9rem;font-weight:700;}
+.bank-empty li span{display:block;font-size:.8rem;color:var(--c-sub2,#64748b);line-height:1.4;margin-top:1px;}
 .ds-head{margin:20px 22px 0;} .ds-head h1{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;margin:0;}
 .ds-head p{margin:4px 0 0;font-size:.82rem;line-height:1.45;color:var(--c-sub2,#64748b);}
 .ds-range{display:inline-flex;align-items:center;gap:8px;margin:14px 22px 0;padding:0 12px;border:1px solid var(--c-line,#e2e8f0);border-radius:999px;background:var(--c-bg,#fff);}
@@ -695,6 +708,20 @@ a.browse:hover svg{transform:translateX(2px);}
   }
 
   // ── Router ──
+  function hasBank() { const b = AFFILIATE && AFFILIATE.bank; return !!(b && b.accountNumber); }
+  // Persistent "add your bank details" banner above every screen except Payout Settings.
+  function updateBankNudge() {
+    let el = document.getElementById('bankNudge');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'bankNudge';
+      el.className = 'bank-nudge';
+      el.innerHTML = '<div class="bn-txt"><b>Add your bank details to get paid</b><span>It takes a minute. Payouts go out every Monday once you reach the minimum.</span></div><button type="button" id="bankNudgeBtn">Add now</button>';
+      main.parentNode.insertBefore(el, main);
+      document.getElementById('bankNudgeBtn').addEventListener('click', () => go('#settings'));
+    }
+    el.classList.toggle('show', !!AFFILIATE && !hasBank() && !isSuspended() && currentView !== 'settings');
+  }
   const VIEWS = ['overview', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings'];
   function parseHash() {
     let h = (location.hash || '').replace(/^#/, '');
@@ -706,6 +733,7 @@ a.browse:hover svg{transform:translateX(2px);}
     if (!AFFILIATE) return;
     const { view, arg } = parseHash();
     currentView = view;
+    updateBankNudge();
     document.querySelectorAll('.nav-item[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     closeSidebar();
     window.scrollTo(0, 0);
@@ -1214,7 +1242,9 @@ a.browse:hover svg{transform:translateX(2px);}
     const a = AFFILIATE;
     const locked = (a.pendingPayout || 0) > 0;
     main.innerHTML = `
-      ${hero('Payout Settings', 'Where your money goes', 'Keep your details up to date — payouts are sent to this bank account.')}
+      ${hasBank()
+        ? hero('Payout Settings', 'Where your money goes', 'Keep your details up to date — payouts are sent to this bank account.')
+        : hero('Payout Settings', 'Set up your payouts', 'Add your bank account so we can pay your commissions every Monday.')}
       <div class="card" style="margin-top:20px;">
         <div class="card-title">${ICON.idcard} Account information</div>
         <div class="profile-row"><span class="p-k">Full name</span><span class="p-v">${escapeHtml(a.name || '')}</span></div>
@@ -1238,11 +1268,28 @@ a.browse:hover svg{transform:translateX(2px);}
   function renderBankView() {
     const bank = AFFILIATE.bank || {};
     const locked = (AFFILIATE.pendingPayout || 0) > 0;
+    if (!hasBank()) {
+      document.getElementById('bankCardBody').innerHTML = `
+        <div class="bank-empty">
+          <div class="be-note"><div><b>No bank account added yet.</b> You won’t receive payouts until you add one.</div></div>
+          <ol>
+            <li><i>1</i><div><b>Verify it’s you</b><span>We email you a 6-digit code.</span></div></li>
+            <li><i>2</i><div><b>Add your bank details</b><span>Bank name, account name and account number.</span></div></li>
+            <li><i>3</i><div><b>Get paid</b><span>Payouts are sent every Monday once you reach the minimum.</span></div></li>
+          </ol>
+        </div>
+        <button type="button" class="save-btn ${isSuspended() ? 'off' : ''}" id="bankUpdateBtn" data-label="Add bank account" style="margin-top:18px;" ${locked || isSuspended() ? 'disabled' : ''}>${isSuspended() ? 'Unavailable while suspended' : 'Add bank account'}</button>
+        <div class="save-msg" id="bankViewMsg"></div>
+      `;
+      if (locked) return;
+      document.getElementById('bankUpdateBtn').addEventListener('click', () => requestOtpAndGoToVerify());
+      return;
+    }
     document.getElementById('bankCardBody').innerHTML = `
       <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
-      <button type="button" class="save-btn ${isSuspended() ? 'off' : ''}" id="bankUpdateBtn" style="margin-top:16px;" ${locked || isSuspended() ? 'disabled' : ''}>${isSuspended() ? 'Unavailable while suspended' : 'Update payout details'}</button>
+      <button type="button" class="save-btn ${isSuspended() ? 'off' : ''}" id="bankUpdateBtn" data-label="Update payout details" style="margin-top:16px;" ${locked || isSuspended() ? 'disabled' : ''}>${isSuspended() ? 'Unavailable while suspended' : 'Update payout details'}</button>
       <div class="save-msg" id="bankViewMsg"></div>
     `;
     if (locked) return;
@@ -1255,7 +1302,7 @@ a.browse:hover svg{transform:translateX(2px);}
   //   3. Done: confirmation
   // The save call carries no code; the server checks its own short verified
   // window, so nothing in this flow can be replayed to skip verification.
-  let bankFlowEl = null, bankFlowTimer = null;
+  let bankFlowEl = null, bankFlowTimer = null, bankFlowFirst = false;
 
   function bfApi(path, method, body, token) {
     return fetch(path, {
@@ -1273,6 +1320,7 @@ a.browse:hover svg{transform:translateX(2px);}
     const btn = document.getElementById('bankUpdateBtn');
     const msg = document.getElementById('bankViewMsg');
     msg.className = 'save-msg';
+    const label = btn.dataset.label || 'Update payout details';
     btn.disabled = true;
     btn.textContent = 'Sending code…';
     try {
@@ -1285,12 +1333,13 @@ a.browse:hover svg{transform:translateX(2px);}
       msg.className = 'save-msg err';
     } finally {
       btn.disabled = false;
-      btn.textContent = 'Update bank details';
+      btn.textContent = label;
     }
   }
 
   function openBankFlow(sentTo) {
     if (bankFlowEl) return;
+    bankFlowFirst = !hasBank();
     bankFlowEl = document.createElement('div');
     bankFlowEl.className = 'bf';
     bankFlowEl.setAttribute('role', 'dialog');
@@ -1315,7 +1364,8 @@ a.browse:hover svg{transform:translateX(2px);}
     bankFlowEl.remove();
     bankFlowEl = null;
     document.body.style.overflow = '';
-    if (document.getElementById('bankCardBody')) renderBankView();
+    if (document.getElementById('bankCardBody')) renderSettingsView();
+    updateBankNudge();
   }
 
   window.addEventListener('popstate', () => {
@@ -1453,7 +1503,7 @@ a.browse:hover svg{transform:translateX(2px);}
     const bank = AFFILIATE.bank || {};
     bfFrame(2, `
       <div class="bf-ico"><svg viewBox="0 0 24 24"><path d="M3 10l9-6 9 6"/><line x1="5" y1="10" x2="5" y2="18"/><line x1="10" y1="10" x2="10" y2="18"/><line x1="14" y1="10" x2="14" y2="18"/><line x1="19" y1="10" x2="19" y2="18"/><line x1="3" y1="21" x2="21" y2="21"/></svg></div>
-      <h2>Update your payout details</h2>
+      <h2>${bankFlowFirst ? 'Add your payout details' : 'Update your payout details'}</h2>
       <div class="bf-sub">Code verified. Enter the account your payouts should go to.</div>
       <form id="bfForm" novalidate>
         <div class="field">
@@ -1473,7 +1523,7 @@ a.browse:hover svg{transform:translateX(2px);}
           <input id="bfPhone" type="tel" value="${escapeHtml(AFFILIATE.phone || '')}" placeholder="e.g. 0801 234 5678" autocomplete="tel">
         </div>
         <div class="save-msg" id="bfSaveMsg"></div>
-        <button type="submit" class="save-btn" id="bfSaveBtn">Save changes</button>
+        <button type="submit" class="save-btn" id="bfSaveBtn">${bankFlowFirst ? 'Save bank account' : 'Save changes'}</button>
       </form>
     `);
 
@@ -1518,7 +1568,7 @@ a.browse:hover svg{transform:translateX(2px);}
         saveMsg.textContent = err.message;
         saveMsg.className = 'save-msg err';
         saveBtn.disabled = false;
-        saveBtn.textContent = 'Save changes';
+        saveBtn.textContent = bankFlowFirst ? 'Save bank account' : 'Save changes';
       }
     });
   }
@@ -1528,8 +1578,8 @@ a.browse:hover svg{transform:translateX(2px);}
     const bank = AFFILIATE.bank || {};
     bfFrame(3, `
       <div class="bf-ico ok"><svg viewBox="0 0 24 24"><polyline points="5 12.5 10 17.5 19 7.5"/></svg></div>
-      <h2>Details updated</h2>
-      <div class="bf-sub">Your next payout will go to this account.</div>
+      <h2>${bankFlowFirst ? 'Bank account added' : 'Details updated'}</h2>
+      <div class="bf-sub">${bankFlowFirst ? 'You’re all set. Your payouts will be sent to this account.' : 'Your next payout will go to this account.'}</div>
       <div class="bf-sum">
         <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
         <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
