@@ -91,11 +91,30 @@ background:radial-gradient(circle at 88% 58%,rgba(255,255,255,.26),transparent 4
 @media(max-width:560px){.soc{grid-template-columns:1fr}.logo small{display:none}nav .si{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
+<style>html.aff-unk #navCta{visibility:hidden}</style>
+<script>
+/* Know who is signed in BEFORE the page paints, so the nav never flips between "Sign in" and "Go to dashboard".
+   Flags are kept fresh by auth.js + the check at the bottom of this page. */
+window.__affSwap=function(){
+  try{
+    var cta=document.getElementById('navCta');
+    if(cta&&!cta.getAttribute('data-aff')){cta.setAttribute('data-aff','1');cta.innerHTML='<button type="button" class="si lo" id="navLogout">Log out</button><a class="btn p" href="/affiliate/dashboard">Go to dashboard</a>';}
+    document.querySelectorAll('a[href="/affiliate/apply"]').forEach(function(a){a.setAttribute('href','/affiliate/dashboard');if(a.textContent.trim())a.textContent='Go to dashboard';});
+  }catch(e){}
+};
+try{
+  var si=localStorage.getItem('msb_last_signed_in')==='1', af=localStorage.getItem('msb_aff_is_affiliate');
+  window.__affCached=(si&&af==='1');
+  if(si&&af===null)document.documentElement.classList.add('aff-unk');   // signed in, not yet known: hide the buttons for a moment instead of guessing wrong
+  setTimeout(function(){document.documentElement.classList.remove('aff-unk')},3500);
+}catch(e){}
+</script>
 </head>
 <body>
 <nav><div class="w"><a class="logo" href="https://mindshiftbooks.shop/"><img src="/MINDSHIFT.jpg" alt="">MindShift Affiliate</a>
 <div class="lk"><a href="#books">Books</a><a href="#earn-calc">Earnings</a><a href="#how">How it works</a><a href="#dashboard">Dashboard</a><a href="#faq">FAQ</a></div>
 <div class="cta" id="navCta"><a class="si" href="/affiliate/dashboard">Sign in</a><a class="btn p" href="/affiliate/apply">Become an affiliate</a></div></div></nav>
+<script>if(window.__affCached)window.__affSwap();</script>
 
 <header class="hero"><div class="w"><div>
 <span class="eyb">MindShift Affiliate Program</span>
@@ -241,36 +260,35 @@ background:radial-gradient(circle at 88% 58%,rgba(255,255,255,.26),transparent 4
   sel.addEventListener('change',calc);n.addEventListener('input',calc);
 })();
 </script>
+<script>if(window.__affCached)window.__affSwap();</script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <script src="/auth.js"></script>
 <script>
-/* Signed in on the main MindShift site ≠ an affiliate. Only switch the page to
-   "Go to dashboard" / "Log out" once /api/affiliate/me says this account has actually
-   applied. Everyone else (logged out, or signed in on the store only) keeps the normal
-   Sign in / Become an affiliate buttons. */
+/* Signed in on the main MindShift site is not the same as being an affiliate. Only switch the page to
+   "Go to dashboard" / "Log out" once /api/affiliate/me says this account has applied. The answer is
+   remembered (msb_aff_is_affiliate) so the next visit is correct from the very first paint. */
 (function(){
-  if(!window.MSBAuth) return;
+  function done(){document.documentElement.classList.remove('aff-unk');}
+  function remember(v){try{localStorage.setItem('msb_aff_is_affiliate',v)}catch(e){}}
+  if(!window.MSBAuth){done();return;}
+  document.addEventListener('click',async function(e){
+    var lo=e.target.closest&&e.target.closest('#navLogout'); if(!lo) return;
+    lo.disabled=true;
+    try{await window.MSBAuth.signOut();}catch(err){}
+    remember('0');
+    window.location.reload();
+  });
   window.MSBAuth.onAuthReady(async function(user){
-    if(!user) return;
+    if(!user){remember('0');if(window.__affCached)location.reload();else done();return;}
     try{
       var token=await window.MSBAuth.getIdToken();
       var r=await fetch('/api/affiliate/me',{headers:{Authorization:'Bearer '+token}});
       var d=await r.json();
-      if(!d||!d.affiliate) return;
-      var cta=document.getElementById('navCta');
-      if(cta) cta.innerHTML='<button type="button" class="si lo" id="navLogout">Log out</button><a class="btn p" href="/affiliate/dashboard">Go to dashboard</a>';
-      document.querySelectorAll('a[href="/affiliate/apply"]').forEach(function(a){
-        a.setAttribute('href','/affiliate/dashboard');
-        if(a.textContent.trim()) a.textContent='Go to dashboard';
-      });
-      var lo=document.getElementById('navLogout');
-      if(lo) lo.addEventListener('click',async function(){
-        lo.disabled=true;
-        try{await window.MSBAuth.signOut();}catch(e){}
-        window.location.reload();
-      });
+      if(d&&d.affiliate){remember('1');window.__affSwap();}
+      else{remember('0');if(window.__affCached)location.reload();}
     }catch(e){}
+    done();
   });
 })();
 </script>

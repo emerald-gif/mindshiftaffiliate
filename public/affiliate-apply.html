@@ -252,10 +252,10 @@ a.browse.back:hover svg{transform:translateX(-2px);}
         <h1>Become a MindShift affiliate</h1>
         <p>Create a free account (or log in) to pick the books you want to promote, get your own link for each one and earn commission on every sale.</p>
       </div>
-      <a href="/signup?returnTo=${encodeURIComponent('/affiliate/apply')}" class="cta-btn-full">
+      <a href="https://mindshiftbooks.shop/signup?returnTo=${encodeURIComponent(location.origin + '/affiliate/apply')}" class="cta-btn-full">
         Create free account ${ICONS.arrow}
       </a>
-      <a href="/login?returnTo=${encodeURIComponent('/affiliate/apply')}" class="alt-login">Already have an account? <b>Log in</b></a>
+      <a href="https://mindshiftbooks.shop/login?returnTo=${encodeURIComponent(location.origin + '/affiliate/apply')}" class="alt-login">Already have an account? <b>Log in</b></a>
       <div class="rate-line">${ICONS.spark} Free to join · every book shows its commission up front</div>
     `;
   }
@@ -327,7 +327,7 @@ a.browse.back:hover svg{transform:translateX(-2px);}
     switchAcctLink.addEventListener('click', async (e) => {
       e.preventDefault();
       await window.MSBAuth.signOut();
-      window.location.href = '/login?returnTo=' + encodeURIComponent('/affiliate/apply');
+      window.location.href = 'https://mindshiftbooks.shop/login?returnTo=' + encodeURIComponent(location.origin + '/affiliate/apply');
     });
 
     form.addEventListener('submit', async (e) => {
@@ -365,7 +365,8 @@ a.browse.back:hover svg{transform:translateX(-2px);}
       const res = await fetch('/api/affiliate/me', { headers: { Authorization: `Bearer ${token}` } });
       const data = await res.json();
       if (data && data.affiliate) {
-        window.location.href = '/affiliate/dashboard';
+        try { localStorage.setItem('msb_aff_is_affiliate', '1'); } catch (_) {}
+        window.location.replace('/affiliate/dashboard');
         return;
       }
       renderApplicationForm(user, data && data.profile);

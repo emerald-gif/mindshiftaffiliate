@@ -278,7 +278,11 @@
 
   function getReturnTo() {
     const params = new URLSearchParams(window.location.search);
-    return params.get('returnTo') || '/home';
+    const rt = params.get('returnTo') || '';
+    // Only same-site destinations: a relative path, or any page on mindshiftbooks.shop / its subdomains
+    // (the affiliate site sends people here and expects to be sent back to itself).
+    if (/^\/(?!\/)/.test(rt) || /^https:\/\/([a-z0-9-]+\.)*mindshiftbooks\.shop(\/|$|\?|#)/i.test(rt)) return rt;
+    return '/home';
   }
 
   function redirectAfterAuth() {
@@ -475,10 +479,10 @@
   // refreshes the relay cookie so the other origin picks up the sign-in.
   // Fire-and-forget; nothing on this page waits on it.
   function syncCrossDomainSession(user) {
-    user.getIdToken()
+    return user.getIdToken()
       .then(token => {
         syncTimezone(user, token);
-        return fetch('/api/session/sync', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+        return fetch('/api/session/sync', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, keepalive: true });
       })
       .catch(() => {});
   }
@@ -512,6 +516,7 @@
     } catch (e) {
       // non-fatal — still sign out locally even if the relay cookie couldn't be reached
     }
+    try { localStorage.setItem('msb_last_signed_in', '0'); localStorage.setItem('msb_aff_is_affiliate', '0'); } catch (e) {}
     return auth.signOut();
   }
 
@@ -532,9 +537,13 @@
     try { localStorage.setItem(LAST_SIGNED_IN_KEY, user ? '1' : '0'); } catch (e) {}
     if (user) {
       initAccountOnServer(user.displayName || null);
-      syncCrossDomainSession(user);
+      const syncDone = syncCrossDomainSession(user);
       // Safety net for the getRedirectResult() quirk above: if we're on
       // /login or /signup and the SDK now says we're signed in, leave.
+      // IMPORTANT: wait (max 3s) until the cross-site cookie is planted first. Leaving straight away
+      // cancelled that request, so the affiliate site never saw the login and bounced back here in a loop.
+      const onAuthPage = window.location.pathname === '/login' || window.location.pathname === '/signup';
+      if (onAuthPage) { try { await Promise.race([syncDone, new Promise(r => setTimeout(r, 3000))]); } catch (e) {} }
       maybeLeaveAuthPage();
     }
     resumeCheckoutIfPending();

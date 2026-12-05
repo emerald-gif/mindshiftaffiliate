@@ -451,6 +451,11 @@ a.browse:hover svg{transform:translateX(2px);}
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
   <script src="/affiliate-glass.js" defer></script>
+<style>html.auth-wait body{visibility:hidden}</style>
+<script>
+/* Not signed in on this browser? Keep the page hidden until the check finishes, so a logged-out visitor never sees a dashboard flash. */
+try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElement.classList.add('auth-wait');setTimeout(function(){document.documentElement.classList.remove('auth-wait')},4500);}}catch(e){}
+</script>
 </head>
 <body data-large-title>
 
@@ -1607,9 +1612,22 @@ a.browse:hover svg{transform:translateX(2px);}
   window.MSBAuth.onAuthReady(async (user) => {
     if (!user) {
       clearAffCache();
-      window.location.href = '/login?returnTo=' + encodeURIComponent('/affiliate/dashboard');
+      try { localStorage.setItem('msb_aff_is_affiliate', '0'); } catch (_) {}
+      // Loop breaker: if we were just sent to log in and came straight back still signed out,
+      // stop and show a button instead of bouncing again.
+      const loginUrl = 'https://mindshiftbooks.shop/login?returnTo=' + encodeURIComponent(location.origin + '/affiliate/dashboard');
+      let last = 0; try { last = Number(sessionStorage.getItem('msb_aff_login_bounce')) || 0; } catch (_) {}
+      if (Date.now() - last < 30000) {
+        document.documentElement.classList.remove('auth-wait');
+        main.innerHTML = `<div class="empty">We couldn't sign you in automatically.<br><br><a href="${loginUrl}" style="font-weight:700">Sign in to continue</a></div>`;
+        return;
+      }
+      try { sessionStorage.setItem('msb_aff_login_bounce', String(Date.now())); } catch (_) {}
+      window.location.replace(loginUrl);
       return;
     }
+    document.documentElement.classList.remove('auth-wait');
+    try { sessionStorage.removeItem('msb_aff_login_bounce'); } catch (_) {}
     // A saved copy that belongs to someone else must never linger on screen.
     if (cachedMe && cachedMe.uid && cachedMe.uid !== user.uid) {
       clearAffCache();
@@ -1623,9 +1641,11 @@ a.browse:hover svg{transform:translateX(2px);}
       const meData = await meRes.json();
       if (!meData || !meData.affiliate) {
         clearAffCache();
-        window.location.href = '/affiliate';
+        try { localStorage.setItem('msb_aff_is_affiliate', '0'); } catch (_) {}
+        window.location.replace('/affiliate/apply');
         return;
       }
+      try { localStorage.setItem('msb_aff_is_affiliate', '1'); } catch (_) {}
       const payload = JSON.stringify({ uid: user.uid, affiliate: meData.affiliate });
       AFFILIATE = meData.affiliate;
       ssSet(ME_KEY, payload);
@@ -1668,6 +1688,7 @@ a.browse:hover svg{transform:translateX(2px);}
 document.getElementById('sbLogout').addEventListener('click', async function () {
   this.disabled = true;
   try { await window.MSBAuth.signOut(); } catch (e) {}
+  try { localStorage.setItem('msb_aff_is_affiliate', '0'); } catch (e) {}
   window.location.href = '/affiliate';
 });
 </script>
