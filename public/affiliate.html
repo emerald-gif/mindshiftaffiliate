@@ -99,7 +99,7 @@ window.__affSwap=function(){
   try{
     var cta=document.getElementById('navCta');
     if(cta&&!cta.getAttribute('data-aff')){cta.setAttribute('data-aff','1');cta.innerHTML='<button type="button" class="si lo" id="navLogout">Log out</button><a class="btn p" href="/affiliate/dashboard">Go to dashboard</a>';}
-    document.querySelectorAll('a[href="/affiliate/apply"]').forEach(function(a){a.setAttribute('href','/affiliate/dashboard');if(a.textContent.trim())a.textContent='Go to dashboard';});
+    document.querySelectorAll('a[href="/affiliate/apply"]').forEach(function(a){a.setAttribute('href','/affiliate/dashboard');if(a.classList.contains('btn')&&!a.children.length)a.textContent='Go to dashboard';});
   }catch(e){}
 };
 try{
@@ -279,6 +279,8 @@ try{
     remember('0');
     window.location.reload();
   });
+  var grid=document.querySelector('.bk')&&document.querySelector('.bk').parentNode;
+  try{new MutationObserver(function(){if(localStorage.getItem('msb_aff_is_affiliate')==='1')window.__affSwap();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
   window.MSBAuth.onAuthReady(async function(user){
     if(!user){remember('0');if(window.__affCached)location.reload();else done();return;}
     try{
