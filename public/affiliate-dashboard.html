@@ -848,15 +848,44 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
           <div class="pc-price">${money(p.priceNGN)}</div>
         </div>
       </div>
-      <div class="pc-earn"><span class="tag">${pct(p.commissionRate)} commission</span><span class="tag green">≈ ${money(p.commissionPerSale)} per sale</span></div>
+      <div class="pc-earn">${p.invited ? '<span class="tag">Invited</span>' : ''}<span class="tag">${pct(p.commissionRate)} commission</span><span class="tag green">≈ ${money(p.commissionPerSale)} per sale</span></div>
       ${isSuspended() ? `<button type="button" class="save-btn off" disabled style="margin:0">Unavailable while suspended</button>` : `<button type="button" class="save-btn" data-go="#products/${encodeURIComponent(p.id)}" style="margin:0">${p.link ? 'Get my link' : 'Promote Book'}</button>`}
     </div>`;
   }
+  // Invitations from authors (no email is sent; they show up here).
+  function inviteCards(list) {
+    if (!list.length) return '';
+    return `<div style="margin:16px 22px 0"><div style="font-weight:800;font-size:.95rem;margin-bottom:8px">Invitations (${list.length})</div>
+      ${list.map(i => `<div class="pcard" style="margin:0 0 10px" data-invite="${escapeHtml(i.id)}">
+        <div class="pc-top">${safeUrl(i.book.coverUrl) ? `<img class="pc-cover" src="${escapeHtml(i.book.coverUrl)}" alt="">` : `<div class="pc-cover"></div>`}
+          <div class="pc-info"><div class="pc-title">${escapeHtml(i.book.title)}</div>
+          <div class="pc-meta">${escapeHtml(i.authorName)} invited you to promote this book</div>
+          <div class="pc-price">${money(i.book.priceNGN)}</div></div></div>
+        <div class="pc-earn"><span class="tag">${pct(i.book.commissionRate)} commission</span><span class="tag green">≈ ${money(i.book.commissionPerSale)} per sale</span></div>
+        <div style="display:flex;gap:8px"><button type="button" class="save-btn" data-inv-act="accept" style="margin:0;flex:1">Accept</button>
+        <button type="button" class="save-btn off" data-inv-act="decline" style="margin:0;flex:1">Decline</button></div>
+        <div class="save-msg" data-inv-msg></div></div>`).join('')}</div>`;
+  }
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest && e.target.closest('[data-inv-act]');
+    if (!b) return;
+    const card = b.closest('[data-invite]'), msg = card.querySelector('[data-inv-msg]');
+    card.querySelectorAll('button').forEach(x => { x.disabled = true; });
+    try {
+      await api(`/api/affiliate/invites/${encodeURIComponent(card.dataset.invite)}/${b.dataset.invAct}`, { method: 'POST' });
+      delete API_CACHE['/api/affiliate/products']; PRODUCTS_CACHE = null;
+      renderProducts();
+    } catch (err) {
+      card.querySelectorAll('button').forEach(x => { x.disabled = false; });
+      msg.textContent = err.message; msg.className = 'save-msg err';
+    }
+  });
   function renderProducts() {
     load('/api/affiliate/products', () => api('/api/affiliate/products'), (d) => {
       PRODUCTS_CACHE = d;
       const cats = [...new Set(d.products.map(p => p.category))].sort();
       dataScreen({
+        before: inviteCards(d.invites || []),
         title: 'Products', file: 'products',
         sub: `Pick a book and get your own link for it. You earn the commission shown whenever someone buys that book through your link (within ${d.attributionWindowDays} days).`,
         rows: d.products, placeholder: 'Search book or author…',
