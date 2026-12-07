@@ -251,6 +251,7 @@ router.get('/api/admin/payouts', async (req, res) => {
         id: d.id,
         affiliateCode: p.affiliateCode,
         affiliateName: p.affiliateName,
+        kind: p.kind || 'affiliate',
         amount: p.amount || 0,
         bank: p.bank || null,
         status: p.status || 'pending',
@@ -296,7 +297,7 @@ router.post('/api/admin/payouts/:id/mark-paid', async (req, res) => {
 
     const paidAt = admin.firestore.Timestamp.now();
     await ref.update({ status: 'paid', paidAt, processedBy: ADMIN_USER });
-    await db.collection('affiliates').doc(p.affiliateCode).update({
+    await (p.kind === 'author' ? db.collection('authors').doc(p.authorUid) : db.collection('affiliates').doc(p.affiliateCode)).update({
       paidOut: admin.firestore.FieldValue.increment(p.amount || 0),
       pendingPayout: admin.firestore.FieldValue.increment(-(p.amount || 0))
     });
@@ -603,6 +604,25 @@ router.post('/api/admin/payouts/:id/status', async (req, res) => {
     _adminReadCache.delete('affiliates:all');
     res.json({ ok: true, ...r });
   } catch (err) { fail(res, err, 'Could not update that payout.'); }
+});
+
+// ══════════════ Author books (MindShift Publishing) ══════════════
+// Until the full review flow exists, an admin moves a book between draft / review / published / unpublished here.
+router.get('/api/admin/author-books', async (req, res) => {
+  try {
+    const snap = await db.collection('authorBooks').orderBy('createdAt', 'desc').limit(200).get();
+    res.json({ books: snap.docs.map(d => { const b = d.data(); return { id: d.id, title: b.title, authorName: b.authorName, authorUid: b.authorUid, status: b.status, priceNGN: b.priceNGN, category: b.categoryLabel, affiliateEnabled: !!b.affiliateEnabled, affiliatePercent: b.affiliateRate ? Math.round(b.affiliateRate * 1000) / 10 : null }; }) });
+  } catch (err) { fail(res, err, 'Could not load author books.'); }
+});
+router.post('/api/admin/author-books/:id/status', async (req, res) => {
+  try {
+    const status = String((req.body || {}).status || '');
+    if (!['draft', 'review', 'published', 'unpublished'].includes(status)) throw new ActionError('Unknown status.');
+    const ref = db.collection('authorBooks').doc(String(req.params.id || ''));
+    if (!(await ref.get()).exists) throw new ActionError('Book not found.', 404);
+    await ref.update({ status, updatedAt: admin.firestore.Timestamp.now(), reviewedBy: ADMIN_USER });
+    res.json({ ok: true });
+  } catch (err) { fail(res, err, 'Could not update that book.'); }
 });
 
 module.exports = router;

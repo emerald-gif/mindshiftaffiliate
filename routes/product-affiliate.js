@@ -181,19 +181,62 @@ async function aggregate(code, range) {
 const rate = (sales, clicks) => (clicks > 0 ? Math.min(100, Math.round((sales / clicks) * 1000) / 10) : 0);
 
 // ── Products ───────────────────────────────────────────────────────────────
+// Invitations: an author can invite one specific affiliate (by account email) to promote a book on special terms.
+// No email is sent — the invite simply appears on that affiliate's Products screen (Accept / Decline).
+const normEmail = e => String(e || '').trim().toLowerCase();
+async function loadInvites(me, req) {
+  const emails = [...new Set([normEmail(me.data.email), normEmail(req.userEmail)].filter(Boolean))];
+  const out = [];
+  for (const em of emails) {
+    const snap = await db.collection('affiliateInvites').where('email', '==', em).limit(100).get();
+    snap.forEach(d => { if (!out.some(x => x.id === d.id)) out.push({ id: d.id, ...d.data() }); });
+  }
+  return out.filter(i => ['pending', 'accepted'].includes(i.status));
+}
+async function bookForInvite(i) {
+  const snap = await db.collection('authorBooks').doc(i.productId).get();
+  if (!snap.exists) return null;
+  const b = snap.data();
+  if (b.status !== 'published') return null;
+  const price = Math.round(Number(b.priceNGN) || 0);
+  return {
+    id: snap.id, title: b.title, author: b.authorName || 'MindShift Publishing', category: b.categoryLabel || 'Books',
+    priceNGN: price, coverUrl: b.coverUrl || null, bookUrl: `${MAIN_SITE_URL}/review?id=${encodeURIComponent(snap.id)}`,
+    commissionRate: i.commissionRate, commissionPerSale: Math.round(price * i.commissionRate)
+  };
+}
+
 router.get('/api/affiliate/products', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
-  const [catalog, links] = await Promise.all([getCatalog(), db.collection('affiliateLinks').where('affiliateCode', '==', me.code).get()]);
+  const [catalog, links, invitesRaw] = await Promise.all([
+    getCatalog(), db.collection('affiliateLinks').where('affiliateCode', '==', me.code).get(), loadInvites(me, req)
+  ]);
   const byProduct = {};
   links.forEach(d => { byProduct[d.data().productId] = { linkId: d.id, ...d.data() }; });
   const suspended = isSuspended(me.data);
+  const acceptedBy = {};
+  const pending = [];
+  const invitedOnly = [];
+  for (const i of invitesRaw) {
+    const book = await bookForInvite(i);
+    if (!book) continue;
+    if (i.status === 'accepted' && i.affiliateCode === me.code) {
+      acceptedBy[i.productId] = i;
+      if (!(catalog.products || []).some(p => p.id === i.productId)) invitedOnly.push(book);
+    } else if (i.status === 'pending') {
+      pending.push({ id: i.id, authorName: i.authorName || book.author, createdAt: tsIso(i.createdAt), book });
+    }
+  }
+  const shape = (p) => {
+    const l = byProduct[p.id], inv = acceptedBy[p.id];
+    const rateOverride = inv ? { commissionRate: inv.commissionRate, commissionPerSale: Math.round(p.priceNGN * inv.commissionRate) } : {};
+    return { ...p, ...rateOverride, invited: !!inv, link: l && !suspended ? linkUrl(p.id, l.linkId) : null, linkId: l && !suspended ? l.linkId : null, clicks: l ? l.clicks || 0 : 0, sales: l ? l.sales || 0 : 0 };
+  };
   res.json({
     suspended,
     attributionWindowDays: catalog.attributionWindowDays,
-    products: (catalog.products || []).map(p => {
-      const l = byProduct[p.id];
-      return { ...p, link: l && !suspended ? linkUrl(p.id, l.linkId) : null, linkId: l && !suspended ? l.linkId : null, clicks: l ? l.clicks || 0 : 0, sales: l ? l.sales || 0 : 0 };
-    })
+    invites: pending,
+    products: (catalog.products || []).concat(invitedOnly).map(shape)
   });
 }, 'Could not load the books right now. Please try again.'));
 
@@ -204,27 +247,56 @@ function linkUrl(productId, linkId) {
 function makeLinkId(code, productId) {
   return crypto.createHash('sha256').update(`${code}|${productId}`).digest('base64url').replace(/[-_]/g, '').slice(0, 10);
 }
+// Creates the affiliate's link for a book (or returns the existing one). With an accepted invite the link
+// carries `inviteId`, which is what makes the special commission apply to its sales.
+async function ensureLink(me, uid, productId, inviteId) {
+  const linkId = makeLinkId(me.code, productId);
+  const linkRef = db.collection('affiliateLinks').doc(linkId);
+  try {
+    await linkRef.create({
+      linkId, affiliateCode: me.code, uid, productId, ...(inviteId ? { inviteId } : {}),
+      clicks: 0, sales: 0, createdAt: admin.firestore.Timestamp.now()
+    });
+  } catch (e) {
+    if (!(e.code === 6 || /already exists/i.test(e.message || ''))) throw e;
+    if (inviteId) await linkRef.update({ inviteId });
+  }
+  return linkId;
+}
 
 router.post('/api/affiliate/links', requireUser, wrap(async (req, res) => {
   const me = await loadAffiliate(req, res); if (!me) return;
   if (isSuspended(me.data)) return res.status(403).json({ code: 'suspended', error: SUSPENDED_MSG });
   const productId = String((req.body && req.body.productId) || '').trim();
   const catalog = await getCatalog();
-  const product = (catalog.products || []).find(p => p.id === productId);
+  let product = (catalog.products || []).find(p => p.id === productId);
+  let inviteId = null;
+  const inv = (await loadInvites(me, req)).find(i => i.productId === productId && i.status === 'accepted' && i.affiliateCode === me.code);
+  if (inv) { inviteId = inv.id; product = (await bookForInvite(inv)) || product; }
   if (!product) return res.status(400).json({ error: 'That book is not available for affiliate promotion.' });
-
-  const linkId = makeLinkId(me.code, productId);
-  const linkRef = db.collection('affiliateLinks').doc(linkId);
-  try {
-    await linkRef.create({
-      linkId, affiliateCode: me.code, uid: req.uid, productId,
-      clicks: 0, sales: 0, createdAt: admin.firestore.Timestamp.now()
-    });
-  } catch (e) {
-    if (!(e.code === 6 || /already exists/i.test(e.message || ''))) throw e;
-  }
+  const linkId = await ensureLink(me, req.uid, productId, inviteId);
   res.json({ linkId, productId, url: linkUrl(productId, linkId), product });
 }, 'Could not create your link. Please try again.'));
+
+// Accept / decline an invitation. Needs a verified email, since the invite is addressed to that email.
+async function answerInvite(req, res, accept) {
+  const me = await loadAffiliate(req, res); if (!me) return;
+  if (isSuspended(me.data)) return res.status(403).json({ code: 'suspended', error: SUSPENDED_MSG });
+  if (!req.emailVerified) return res.status(403).json({ error: 'Verify your email address first, then try again.' });
+  const ref = db.collection('affiliateInvites').doc(String(req.params.id || ''));
+  const snap = await ref.get();
+  const i = snap.exists ? snap.data() : null;
+  const mine = i && [normEmail(me.data.email), normEmail(req.userEmail)].includes(i.email);
+  if (!mine || i.status !== 'pending') return res.status(404).json({ error: 'This invitation is no longer available.' });
+  if (!accept) { await ref.update({ status: 'declined', respondedAt: admin.firestore.Timestamp.now() }); return res.json({ ok: true }); }
+  const book = await bookForInvite(i);
+  if (!book) return res.status(410).json({ error: 'This book is no longer available.' });
+  await ref.update({ status: 'accepted', affiliateCode: me.code, acceptedAt: admin.firestore.Timestamp.now() });
+  const linkId = await ensureLink(me, req.uid, i.productId, ref.id);
+  res.json({ ok: true, productId: i.productId, linkId, url: linkUrl(i.productId, linkId) });
+}
+router.post('/api/affiliate/invites/:id/accept', requireUser, wrap((req, res) => answerInvite(req, res, true), 'Could not accept the invitation.'));
+router.post('/api/affiliate/invites/:id/decline', requireUser, wrap((req, res) => answerInvite(req, res, false), 'Could not decline the invitation.'));
 
 // ── Analytics ──────────────────────────────────────────────────────────────
 router.get('/api/affiliate/analytics', requireUser, wrap(async (req, res) => {
