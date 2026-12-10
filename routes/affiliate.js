@@ -13,6 +13,7 @@ const {
   requireUser,
   nextMondayISO, AFFILIATE_MIN_PAYOUT
 } = require('../lib/shared');
+const { notify } = require('../lib/notify');
 
 const router = express.Router();
 
@@ -389,6 +390,7 @@ router.put('/api/affiliate/bank', requireUser, async (req, res) => {
       update.phone = cleaned; newPhone = cleaned;
     }
     await doc.ref.update(update);
+    if (data.uid) notify({ uid: data.uid, app: 'affiliate', kind: 'security', title: 'Bank details updated', body: 'Your payout bank account was changed. If this wasn’t you, contact support right away.', link: '#settings' });
     return res.json({ ok: true, bank, phone: newPhone });
   } catch (err) {
     console.error('/api/affiliate/bank error', err);

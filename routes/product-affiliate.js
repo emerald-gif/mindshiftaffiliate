@@ -19,6 +19,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { admin, db, requireUser, nextMondayISO, AFFILIATE_MIN_PAYOUT } = require('../lib/shared');
 const { getCatalog, getDisplaySettings, MAIN_SITE_URL } = require('../lib/config');
+const { notify } = require('../lib/notify');
 
 const router = express.Router();
 const FieldPath = admin.firestore.FieldPath;
@@ -288,11 +289,16 @@ async function answerInvite(req, res, accept) {
   const i = snap.exists ? snap.data() : null;
   const mine = i && [normEmail(me.data.email), normEmail(req.userEmail)].includes(i.email);
   if (!mine || i.status !== 'pending') return res.status(404).json({ error: 'This invitation is no longer available.' });
-  if (!accept) { await ref.update({ status: 'declined', respondedAt: admin.firestore.Timestamp.now() }); return res.json({ ok: true }); }
+  if (!accept) {
+    await ref.update({ status: 'declined', respondedAt: admin.firestore.Timestamp.now() });
+    if (i.authorUid) notify({ uid: i.authorUid, app: 'author', kind: 'invite', title: 'Invitation declined', body: `${i.email} declined your invitation for “${i.bookTitle}”.`, link: '#affiliate/invite' });
+    return res.json({ ok: true });
+  }
   const book = await bookForInvite(i);
   if (!book) return res.status(410).json({ error: 'This book is no longer available.' });
   await ref.update({ status: 'accepted', affiliateCode: me.code, acceptedAt: admin.firestore.Timestamp.now() });
   const linkId = await ensureLink(me, req.uid, i.productId, ref.id);
+  if (i.authorUid) notify({ uid: i.authorUid, app: 'author', kind: 'invite', title: 'Invitation accepted', body: `${i.email} accepted your invitation for “${i.bookTitle}” at ${Math.round(i.commissionRate * 1000) / 10}%.`, link: '#affiliate/invite' });
   res.json({ ok: true, productId: i.productId, linkId, url: linkUrl(i.productId, linkId) });
 }
 router.post('/api/affiliate/invites/:id/accept', requireUser, wrap((req, res) => answerInvite(req, res, true), 'Could not accept the invitation.'));

@@ -14,6 +14,7 @@ const { ADMIN_USER, requireAdminApi } = require('../lib/admin-auth');
 const { generateWeeklyPayouts } = require('../lib/payouts');
 const { getCatalogAll } = require('../lib/config');
 const { reverseCommission, confirmCommission, flagCommission, setPayoutStatus, ActionError } = require('../lib/commissions');
+const { notify, notifyPayout } = require('../lib/notify');
 const { helpers: pa } = require('./product-affiliate');
 
 const router = express.Router();
@@ -302,6 +303,7 @@ router.post('/api/admin/payouts/:id/mark-paid', async (req, res) => {
       pendingPayout: admin.firestore.FieldValue.increment(-(p.amount || 0))
     });
     _adminReadCache.delete('affiliates:all'); // admin just paid someone — next Affiliates tab load should show the real balance
+    notifyPayout(p, 'paid');
     return res.json({ ok: true, paidAt: paidAt.toDate().toISOString(), processedBy: ADMIN_USER });
   } catch (err) {
     console.error('/api/admin/payouts/:id/mark-paid error', err);
@@ -575,7 +577,9 @@ router.post('/api/admin/affiliates/:code/status', async (req, res) => {
     if (!['active', 'suspended'].includes(status)) throw new ActionError('Status must be active or suspended.');
     const ref = db.collection('affiliates').doc(String(req.params.code).toUpperCase());
     if (!(await ref.get()).exists) throw new ActionError('Affiliate not found.', 404);
+    const before = (await ref.get()).data();
     await ref.update({ status, statusChangedAt: admin.firestore.Timestamp.now(), statusChangedBy: ADMIN_USER });
+    if (before.uid) notify({ uid: before.uid, app: 'affiliate', kind: 'alert', title: status === 'suspended' ? 'Your affiliate account is suspended' : 'Your affiliate account is active again', body: status === 'suspended' ? 'New commissions and payouts are paused. Contact support for help.' : 'Your links and payouts are back to normal.', link: '#overview' });
     _adminReadCache.delete('affiliates:all');
     res.json({ ok: true, status });
   } catch (err) { fail(res, err, 'Could not update that affiliate.'); }
