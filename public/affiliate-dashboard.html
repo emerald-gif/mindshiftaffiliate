@@ -456,6 +456,17 @@ a.browse:hover svg{transform:translateX(2px);}
 /* Not signed in on this browser? Keep the page hidden until the check finishes, so a logged-out visitor never sees a dashboard flash. */
 try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElement.classList.add('auth-wait');setTimeout(function(){document.documentElement.classList.remove('auth-wait')},4500);}}catch(e){}
 </script>
+<style>
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.bell{position:relative}
+.bell-badge[hidden]{display:none}
+.bell-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;border-radius:9px;background:#ef4444;color:#fff;font-size:.64rem;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--c-bg,#fff);box-sizing:content-box}
+.ntf{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:14px;border:1px solid var(--c-line,#e2e8f0);border-radius:14px;background:var(--c-bg,#fff);color:var(--primary);font:inherit;cursor:pointer;position:relative}
+.ntf.unread{border-color:var(--indigo);background:linear-gradient(0deg,rgba(91,61,245,.05),rgba(91,61,245,.05)),var(--c-bg,#fff)}
+.ntf-ic{width:36px;height:36px;border-radius:50%;background:var(--c-line,#eef2f7);display:grid;place-items:center;font-size:1.05rem;flex:none}
+.ntf-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;font-size:.86rem;line-height:1.4}.ntf-tx b{font-weight:800}.ntf-tx span{color:var(--c-sub2,#64748b)}.ntf-tx small{font-size:.72rem;color:var(--c-sub2,#64748b)}
+.ntf-dot{width:9px;height:9px;border-radius:50%;background:var(--indigo);flex:none;margin-top:6px}
+</style>
 </head>
 <body data-large-title>
 
@@ -469,6 +480,10 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     <button class="nav-item active" data-view="overview" data-go="#overview">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       Overview
+    </button>
+    <button class="nav-item" data-view="notifications" data-go="#notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      Notifications
     </button>
     <button class="nav-item" data-view="products" data-go="#products">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h12"/></svg>
@@ -530,6 +545,10 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     </a>
   </div>
   <div class="hdr-actions">
+    <button type="button" class="gear bell" id="bellBtn" aria-label="Notifications">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
+      <span class="bell-badge" id="bellBadge" hidden>0</span>
+    </button>
     <div class="settings">
       <button type="button" class="gear" id="settingsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -712,6 +731,59 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     });
   }
 
+  // ── Notifications (bell + screen) ──────────────────────────────────────────
+  const NOTIF_API = '/api/affiliate/notifications';
+  const NOTIF_ICON = { sale: '💰', available: '✅', payout: '🏦', refund: '↩️', book: '📘', invite: '✉️', security: '🔒', alert: '⚠️', info: '🔔' };
+  function ago(iso) {
+    if (!iso) return '';
+    const s = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 1000));
+    if (s < 60) return 'Just now';
+    if (s < 3600) return Math.round(s / 60) + ' min ago';
+    if (s < 86400) return Math.round(s / 3600) + ' hr ago';
+    if (s < 7 * 86400) return Math.round(s / 86400) + ' d ago';
+    return new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' });
+  }
+  function setBell(n) {
+    const b = document.getElementById('bellBadge'); if (!b) return;
+    b.textContent = n > 9 ? '9+' : String(n); b.hidden = !(n > 0);
+    document.getElementById('bellBtn').setAttribute('aria-label', n > 0 ? `Notifications, ${n} unread` : 'Notifications');
+  }
+  async function refreshBell() {
+    if (!AFFILIATE || document.hidden) return;
+    try { const d = await api(NOTIF_API); setBell(d.unread || 0); } catch (e) { /* the bell just stays as it was */ }
+  }
+  function renderNotifications() {
+    load(NOTIF_API, () => api(NOTIF_API), (d) => {
+      setBell(d.unread || 0);
+      main.innerHTML = `
+        ${hero('Notifications', 'Everything happening', 'Sales, payouts, invitations and account updates show up here.')}
+        <div class="qa-row"><button type="button" class="qa" id="nAll" ${d.unread ? '' : 'disabled'}>Mark all as read</button></div>
+        <div class="ds-stack" id="nList" style="margin-bottom:40px">${d.items.length ? d.items.map(n => `
+          <button type="button" class="ntf ${n.read ? '' : 'unread'}" data-id="${escapeHtml(n.id)}" data-link="${escapeHtml(n.link || '')}">
+            <span class="ntf-ic">${NOTIF_ICON[n.kind] || NOTIF_ICON.info}</span>
+            <span class="ntf-tx"><b>${escapeHtml(n.title)}</b>${n.body ? `<span>${escapeHtml(n.body)}</span>` : ''}<small>${ago(n.createdAt)}</small></span>
+            ${n.read ? '' : '<i class="ntf-dot" aria-hidden="true"></i>'}
+          </button>`).join('') : `<div class="ds-empty">Nothing yet. New sales, payouts and updates will appear here.</div>`}</div>`;
+      document.getElementById('nAll').addEventListener('click', async (e) => {
+        e.currentTarget.disabled = true;
+        try { await api(NOTIF_API + '/read', { method: 'POST', body: { all: true } }); delete API_CACHE[NOTIF_API]; renderNotifications(); } catch (err) { e.currentTarget.disabled = false; }
+      });
+      document.getElementById('nList').addEventListener('click', async (e) => {
+        const n = e.target.closest('.ntf'); if (!n) return;
+        if (n.classList.contains('unread')) { n.classList.remove('unread'); api(NOTIF_API + '/read', { method: 'POST', body: { ids: [n.dataset.id] } }).then(() => { delete API_CACHE[NOTIF_API]; refreshBell(); }).catch(() => {}); }
+        if (n.dataset.link) go(n.dataset.link);
+      });
+    });
+  }
+  (function startBell() {
+    const btn = document.getElementById('bellBtn');
+    if (btn) btn.addEventListener('click', () => go('#notifications'));
+    setTimeout(refreshBell, 1500);
+    setInterval(refreshBell, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBell(); });
+    window.addEventListener('hashchange', () => setTimeout(refreshBell, 400));
+  })();
+
   // ── Router ──
   function hasBank() { const b = AFFILIATE && AFFILIATE.bank; return !!(b && b.accountNumber); }
   // Persistent "add your bank details" banner above every screen except Payout Settings.
@@ -727,7 +799,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     }
     el.classList.toggle('show', !!AFFILIATE && !hasBank() && !isSuspended() && currentView !== 'settings');
   }
-  const VIEWS = ['overview', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings'];
+  const VIEWS = ['overview', 'notifications', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings'];
   function parseHash() {
     let h = (location.hash || '').replace(/^#/, '');
     if (!h && new URLSearchParams(location.search).get('view') === 'account') h = 'settings';
@@ -743,6 +815,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     closeSidebar();
     window.scrollTo(0, 0);
     if (view === 'overview') return renderOverview();
+    if (view === 'notifications') return renderNotifications();
     if (view === 'products') return arg ? renderPromote(arg) : renderProducts();
     if (view === 'analytics') return renderAnalytics('30d');
     if (view === 'sales') return renderSales();
