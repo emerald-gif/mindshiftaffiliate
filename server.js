@@ -44,6 +44,7 @@ app.use(require('./routes/session'));
 app.use(require('./routes/compat'));
 app.use(require('./routes/affiliate'));
 app.use(require('./routes/product-affiliate'));
+app.use(require('./routes/notifications'));
 require('./lib/config').startCatalogWarmer();
 // Admin API for the main site's admin dashboard (CORS-locked + admin-cookie auth inside the router).
 app.use(require('./routes/admin'));
