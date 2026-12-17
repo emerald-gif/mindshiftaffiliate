@@ -43,6 +43,7 @@ app.use('/api/', rateLimit({
 app.use(require('./routes/session'));
 app.use(require('./routes/compat'));
 app.use(require('./routes/affiliate'));
+app.use(require('./routes/currency-pref'));
 app.use(require('./routes/product-affiliate'));
 app.use(require('./routes/notifications'));
 require('./lib/config').startCatalogWarmer();
