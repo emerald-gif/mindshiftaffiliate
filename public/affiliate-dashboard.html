@@ -3,6 +3,7 @@
 <head>
 <script>(function(){try{var c=localStorage.getItem('msb_theme'),d=c==='dark'||(c!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.style.colorScheme=d?'dark':'light'}catch(e){}})()</script>
 <script src="/theme.js" defer></script>
+<script src="/dash-currency.js?v=1"></script>
 <link rel="icon" href="/MINDSHIFT.jpg">
 
   <meta charset="utf-8" />
@@ -467,6 +468,13 @@ a.browse:hover svg{transform:translateX(2px);}
 .ov-row i{font-style:normal;font-size:1.3rem;color:var(--c-sub2,#64748b)}
 .ov-draft,.ov-book{padding:14px;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff)}
 .ov-note{font-size:.76rem;line-height:1.6;color:var(--c-sub2,#64748b)}
+
+.bf-seg{display:flex;gap:6px;background:var(--c-line,#eef2f7);padding:4px;border-radius:12px;margin-bottom:16px}
+.bf-seg button{flex:1;border:0;background:none;padding:10px 6px;border-radius:9px;font:inherit;font-weight:700;font-size:.82rem;color:var(--c-sub2,#64748b);cursor:pointer}
+.bf-seg button.on{background:var(--c-bg,#fff);color:var(--primary,#0f172a);box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.bf-hint{font-size:.78rem;line-height:1.5;color:var(--c-sub2,#64748b);margin:-6px 0 14px}
+.cur-note{font-size:.8rem;line-height:1.55;border:1px solid var(--c-line,#e2e8f0);border-radius:14px;padding:12px 14px;margin:14px 0;color:var(--c-sub2,#64748b);background:var(--c-bg,#fff)}
+.cur-note a{color:var(--indigo,#4f46e5);font-weight:700;cursor:pointer}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -586,7 +594,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       <span class="bell-badge" id="bellBadge" hidden>0</span>
     </button>
     <div class="settings">
-      <button type="button" class="gear" id="settingsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme">
+      <button type="button" class="gear" id="settingsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme and currency">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
       </button>
       <div class="menu" id="settingsMenu" role="menu" aria-label="Appearance" hidden>
@@ -603,6 +611,9 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           System<span class="tick"></span>
         </button>
+        <div class="menu-label" style="margin-top:8px">Currency</div>
+        <button type="button" role="menuitemradio" aria-checked="false" data-cur-choice="NGN">&#8358; Naira<span class="tick"></span></button>
+        <button type="button" role="menuitemradio" aria-checked="false" data-cur-choice="USD">$ US Dollar<span class="tick"></span></button>
       </div>
     </div>
   </div>
@@ -676,7 +687,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
   const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
 
-  const money = (n) => '₦' + nf.format(Math.round(Number(n) || 0));
+  const money = (n) => window.MSBCur ? window.MSBCur.fmt(n) : '₦' + nf.format(Math.round(Number(n) || 0));
+  window.addEventListener('msb-currency-changed', () => { try { route(); } catch (e) {} });
   const pct = (r) => (Math.round(Number(r) * 1000) / 10) + '%';
   const safeUrl = (u) => (/^https?:\/\//i.test(u || '') ? u : '');
   const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -837,6 +849,13 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   })();
 
   // ── Router ──
+  function curNote() {
+    const b = AFFILIATE && AFFILIATE.bank; if (!b || !b.accountNumber || !window.MSBCur) return '';
+    const acct = b.currency === 'USD' ? 'USD' : 'NGN';
+    if (acct === window.MSBCur.get()) return '';
+    return `<div class="cur-note">Amounts are shown in ${window.MSBCur.get() === 'USD' ? 'dollars' : 'naira'}, but your payouts go to your <b>${acct === 'USD' ? 'US dollar' : 'naira'}</b> account${acct === 'USD' ? ' and are converted from naira at the rate on payout day' : ' and are converted to naira on payout day'}. <a data-bank-switch>Change payout account</a></div>`;
+  }
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-bank-switch]')) { location.hash = '#settings'; setTimeout(() => { const u = document.getElementById('bankUpdateBtn'); if (u && !u.disabled) u.click(); }, 400); } });
   function hasBank() { const b = AFFILIATE && AFFILIATE.bank; return !!(b && b.accountNumber); }
   // Persistent "add your bank details" banner above every screen except Payout Settings.
   function updateBankNudge() {
@@ -926,7 +945,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
           </div>
           <div class="ov-stats"><div><b>${nf.format(s.totalSales)}</b><small>Books sold</small></div><div><b>${money(s.pendingCommission)}</b><small>Pending</small></div><div><b>${money(s.totalEarnings)}</b><small>Total earned</small></div></div>
           <div class="ov-acts"><a class="main" href="#products" data-go="#products">Browse books</a><a href="#sales" data-go="#sales">My sales</a><a href="#analytics" data-go="#analytics">Analytics</a></div>
-          <div class="ov-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}<br>Total paid out: ${money(s.totalPaidOut)}</div>
+          ${curNote()}
+        <div class="ov-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}<br>Total paid out: ${money(s.totalPaidOut)}</div>
         </div>
 
         <div class="fn-card blk">
@@ -1443,9 +1463,12 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       return;
     }
     document.getElementById('bankCardBody').innerHTML = `
+      ${curNote()}
       <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
       <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
+      <div class="profile-row"><span class="p-k">Paid in</span><span class="p-v">${bank.currency === 'USD' ? 'US dollars ($)' : 'Naira (₦)'}</span></div>
+      ${bank.currency === 'USD' ? `<div class="profile-row"><span class="p-k">SWIFT / BIC</span><span class="p-v">${escapeHtml(bank.swift || '—')}</span></div>` : ''}
       <button type="button" class="save-btn ${isSuspended() ? 'off' : ''}" id="bankUpdateBtn" data-label="Update payout details" style="margin-top:16px;" ${locked || isSuspended() ? 'disabled' : ''}>${isSuspended() ? 'Unavailable while suspended' : 'Update payout details'}</button>
       <div class="save-msg" id="bankViewMsg"></div>
     `;
@@ -1663,6 +1686,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       <h2>${bankFlowFirst ? 'Add your payout details' : 'Update your payout details'}</h2>
       <div class="bf-sub">Code verified. Enter the account your payouts should go to.</div>
       <form id="bfForm" novalidate>
+        <div class="bf-seg" id="bfType" role="group" aria-label="Account type"><button type="button" data-t="NGN">Nigerian bank (&#8358;)</button><button type="button" data-t="USD">International ($)</button></div>
+        <div class="bf-hint" id="bfHint"></div>
         <div class="field">
           <label for="bfBankName">Bank name</label>
           <input id="bfBankName" type="text" value="${escapeHtml(bank.bankName || '')}" placeholder="e.g. GTBank" autocomplete="off" required>
@@ -1672,8 +1697,13 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
           <input id="bfAccName" type="text" value="${escapeHtml(bank.accountName || '')}" placeholder="Name on the account" autocomplete="off" required>
         </div>
         <div class="field">
-          <label for="bfAccNum">Account number</label>
-          <input id="bfAccNum" type="text" inputmode="numeric" maxlength="10" value="${escapeHtml(bank.accountNumber || '')}" placeholder="10 digits" autocomplete="off" required>
+          <label for="bfAccNum" id="bfAccNumL">Account number</label>
+          <input id="bfAccNum" type="text" value="${escapeHtml(bank.accountNumber || '')}" placeholder="10 digits" autocomplete="off" required>
+        </div>
+        <div id="bfUsd" hidden>
+          <div class="field"><label for="bfSwift">SWIFT / BIC code</label><input id="bfSwift" type="text" value="${escapeHtml(bank.swift || '')}" placeholder="e.g. CHASUS33" autocomplete="off" autocapitalize="characters"></div>
+          <div class="field"><label for="bfCountry">Bank country</label><input id="bfCountry" type="text" value="${escapeHtml(bank.country || '')}" placeholder="e.g. United States" autocomplete="country-name"></div>
+          <div class="field"><label for="bfRouting">Routing number (US banks only)</label><input id="bfRouting" type="text" inputmode="numeric" maxlength="9" value="${escapeHtml(bank.routing || '')}" placeholder="9 digits, optional" autocomplete="off"></div>
         </div>
         <div class="field">
           <label for="bfPhone">Phone number</label>
@@ -1685,6 +1715,17 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     `);
 
     const form = document.getElementById('bfForm');
+    let bfT = bank.currency || (window.MSBCur ? window.MSBCur.get() : 'NGN');
+    const bfPaint = () => {
+      document.querySelectorAll('#bfType [data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === bfT));
+      document.getElementById('bfUsd').hidden = bfT !== 'USD';
+      document.getElementById('bfAccNumL').textContent = bfT === 'USD' ? 'Account number or IBAN' : 'Account number';
+      const n = document.getElementById('bfAccNum'); n.placeholder = bfT === 'USD' ? 'Account number or IBAN' : '10 digits'; n.inputMode = bfT === 'USD' ? 'text' : 'numeric'; n.maxLength = bfT === 'USD' ? 34 : 10;
+      document.getElementById('bfHint').textContent = bfT === 'USD' ? 'Paid in US dollars to an international bank account. Your earnings are converted from naira at the rate on payout day.' : 'Paid in naira to a Nigerian bank account.';
+    };
+    document.getElementById('bfType').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) { bfT = b.dataset.t; bfPaint(); } });
+    bfPaint();
+
     const saveBtn = document.getElementById('bfSaveBtn');
     const saveMsg = document.getElementById('bfSaveMsg');
     document.getElementById('bfBankName').focus();
@@ -1695,15 +1736,20 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
         bankName: document.getElementById('bfBankName').value.trim(),
         accountName: document.getElementById('bfAccName').value.trim(),
         accountNumber: document.getElementById('bfAccNum').value.trim(),
-        phone: document.getElementById('bfPhone').value.trim()
+        phone: document.getElementById('bfPhone').value.trim(),
+        currency: bfT,
+        swift: document.getElementById('bfSwift').value.trim().toUpperCase(),
+        country: document.getElementById('bfCountry').value.trim(),
+        routing: document.getElementById('bfRouting').value.trim()
       };
       saveMsg.className = 'save-msg';
       if (!payload.bankName || !payload.accountName || !payload.accountNumber) {
         saveMsg.textContent = 'Fill in all three fields.'; saveMsg.className = 'save-msg err'; return;
       }
-      if (!/^\d{10}$/.test(payload.accountNumber)) {
-        saveMsg.textContent = 'Account number should be exactly 10 digits.'; saveMsg.className = 'save-msg err'; return;
-      }
+      const bad = bfT === 'USD'
+        ? (!/^[A-Za-z0-9 -]{6,34}$/.test(payload.accountNumber) ? 'Enter a valid account number or IBAN.' : !/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(payload.swift) ? 'Enter the bank\u2019s SWIFT/BIC code (8 or 11 characters).' : !payload.country ? 'Enter the bank\u2019s country.' : payload.routing && !/^\d{9}$/.test(payload.routing) ? 'A US routing number is 9 digits.' : '')
+        : (!/^\d{10}$/.test(payload.accountNumber) ? 'Account number should be exactly 10 digits.' : '');
+      if (bad) { saveMsg.textContent = bad; saveMsg.className = 'save-msg err'; return; }
       saveBtn.disabled = true;
       saveBtn.textContent = 'Saving…';
       try {
@@ -1719,6 +1765,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
           throw new Error(r.data.error || 'Could not save your bank details.');
         }
         AFFILIATE.bank = r.data.bank;
+        if (window.MSBCur) window.MSBCur.set(bfT);   // the payout account sets the display currency everywhere
         if (r.data.phone) AFFILIATE.phone = r.data.phone;
         bfDone();
       } catch (err) {
@@ -1741,6 +1788,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
         <div class="profile-row"><span class="p-k">Bank name</span><span class="p-v">${escapeHtml(bank.bankName || '—')}</span></div>
         <div class="profile-row"><span class="p-k">Account name</span><span class="p-v">${escapeHtml(bank.accountName || '—')}</span></div>
         <div class="profile-row"><span class="p-k">Account number</span><span class="p-v">${escapeHtml(bank.accountNumber || '—')}</span></div>
+      <div class="profile-row"><span class="p-k">Paid in</span><span class="p-v">${bank.currency === 'USD' ? 'US dollars ($)' : 'Naira (₦)'}</span></div>
+      ${bank.currency === 'USD' ? `<div class="profile-row"><span class="p-k">SWIFT / BIC</span><span class="p-v">${escapeHtml(bank.swift || '—')}</span></div>` : ''}
         <div class="profile-row"><span class="p-k">Phone number</span><span class="p-v">${escapeHtml(AFFILIATE.phone || '—')}</span></div>
       </div>
       <button type="button" class="save-btn" id="bfDoneBtn">Done</button>
@@ -1818,6 +1867,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   if(!btn||!menu) return;
   function cur(){ return (window.MSBTheme && window.MSBTheme.get) ? window.MSBTheme.get() : 'system'; }
   function sync(){
+    var cc=window.MSBCur?window.MSBCur.get():'NGN';
+    menu.querySelectorAll('[data-cur-choice]').forEach(function(b){ var on=b.getAttribute('data-cur-choice')===cc; b.classList.toggle('on',on); b.setAttribute('aria-checked',on?'true':'false'); });
     var c=cur();
     menu.querySelectorAll('[data-theme-choice]').forEach(function(b){
       var on=b.getAttribute('data-theme-choice')===c; b.classList.toggle('on',on); b.setAttribute('aria-checked',on?'true':'false');
@@ -1827,6 +1878,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   function close(){ menu.hidden=true; btn.setAttribute('aria-expanded','false'); }
   btn.addEventListener('click',function(e){ e.stopPropagation(); if(menu.hidden) open(); else close(); });
   menu.addEventListener('click',function(e){
+    var cb=e.target.closest('[data-cur-choice]'); if(cb){ if(window.MSBCur) window.MSBCur.set(cb.getAttribute('data-cur-choice')); sync(); setTimeout(close,140); return; }
     var b=e.target.closest('[data-theme-choice]'); if(!b) return;
     if(window.MSBTheme && window.MSBTheme.set) window.MSBTheme.set(b.getAttribute('data-theme-choice'));
     sync(); setTimeout(close,140);
