@@ -447,6 +447,26 @@ a.browse:hover svg{transform:translateX(2px);}
 .err-box{font-size:.84rem;}
 .back-link{font-size:.78rem;margin-top:14px;}
 .sidebar-nav .nav-item{font-size:.86rem;} .nav-item.sub{font-size:.82rem;}
+.ov{padding:16px 22px 0;display:flex;flex-direction:column;gap:12px}
+.ov-hi{display:flex;align-items:center;gap:12px}.ov-hi img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.ov-hi small{color:var(--c-sub2,#64748b);font-size:.78rem}.ov-hi h1{margin:0;font-size:1.3rem;letter-spacing:-.02em}
+.ov-bal{border:1px solid var(--c-line,#e2e8f0);border-radius:16px;padding:14px 16px;background:var(--c-bg,#fff);color:inherit;display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:12px}
+.ov-bal small{color:var(--c-sub2,#64748b);font-size:.74rem}.ov-bal>b{grid-column:1;display:block;font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin:2px 0 10px}
+.ov-bar{grid-column:1/-1;height:4px;border-radius:4px;background:var(--c-bg2,#f1f5f9);overflow:hidden}.ov-bar i{display:block;height:100%;background:var(--indigo,#4f46e5);border-radius:4px}
+.ov-bal p{grid-column:1/-1;margin:8px 0 0;font-size:.76rem;color:var(--c-sub2,#64748b)}
+.ov-bal a{grid-column:2;grid-row:1/3;align-self:center;color:var(--indigo,#4f46e5);font-weight:700;font-size:.8rem;text-decoration:none;white-space:nowrap}
+.ov-stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff);text-align:center}
+.ov-stats div{display:flex;flex-direction:column;padding:12px 4px;min-width:0}.ov-stats div+div{border-left:1px solid var(--c-line,#e2e8f0)}
+.ov-stats b{font-size:.98rem;overflow-wrap:anywhere}.ov-stats small{font-size:.7rem;color:var(--c-sub2,#64748b)}
+.ov-acts{display:flex;flex-wrap:wrap;gap:8px}.ov-acts a{flex:1;text-align:center;padding:12px;border-radius:99px;border:1px solid var(--c-line,#e2e8f0);color:inherit;font-weight:700;font-size:.82rem;text-decoration:none}
+.ov-acts a.main{flex-basis:100%;background:var(--indigo);border-color:transparent;color:#fff;padding:14px;font-size:.9rem}
+.ov-h{margin:8px 0 0;font-size:1rem}
+.ov-row{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.ov-row img,.ov-nocover{width:46px;height:64px;border-radius:6px;object-fit:cover;background:var(--c-bg2,#f1f5f9);flex:none}
+.ov-row span:not(.ov-nocover){display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}.ov-row b{font-size:.9rem;overflow-wrap:anywhere}.ov-row small{font-size:.74rem;color:var(--c-sub2,#64748b)}
+.ov-row i{font-style:normal;font-size:1.3rem;color:var(--c-sub2,#64748b)}
+.ov-draft,.ov-book{padding:14px;border:1px solid var(--c-line,#e2e8f0);border-radius:16px;background:var(--c-bg,#fff)}
+.ov-note{font-size:.76rem;line-height:1.6;color:var(--c-sub2,#64748b)}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -466,6 +486,22 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
 .ntf-ic{width:36px;height:36px;border-radius:50%;background:var(--c-line,#eef2f7);display:grid;place-items:center;font-size:1.05rem;flex:none}
 .ntf-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;font-size:.86rem;line-height:1.4}.ntf-tx b{font-weight:800}.ntf-tx span{color:var(--c-sub2,#64748b)}.ntf-tx small{font-size:.72rem;color:var(--c-sub2,#64748b)}
 .ntf-dot{width:9px;height:9px;border-radius:50%;background:var(--indigo);flex:none;margin-top:6px}
+.ntf-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px}
+#ntfScreen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--c-bg,#fff);color:var(--primary)}
+.ntf-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid var(--c-line,#e2e8f0)}
+.ntf-bar h2{margin:0;font-size:1.15rem}
+.ntf-bar button{width:42px;height:42px;border:0;border-radius:50%;background:none;color:inherit;font-size:1.5rem;cursor:pointer}
+.ntf-body{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box}
+.ntf-body>.ntf-h{padding:0 8px}
+.ntf-top button{border:0;background:none;font:inherit;font-size:.82rem;font-weight:700;color:var(--indigo);cursor:pointer}.ntf-top button:disabled{opacity:.4;cursor:default}
+.ntf-h{font-size:.82rem;font-weight:600;color:var(--c-sub2,#64748b);margin:14px 0 4px}
+.ntf{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 8px;border:0;border-radius:10px;background:none;color:var(--primary);font:inherit;cursor:pointer}
+.ntf.unread{background:rgba(91,61,245,.07)}
+.ntf-ic{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;background:#fff}
+.ntf-tx{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;font-size:.9rem;line-height:1.4}.ntf-tx b{font-weight:700;overflow-wrap:anywhere}
+.ntf-q{border-left:3px solid var(--c-line,#e2e8f0);padding-left:10px;color:var(--c-sub2,#475569);overflow-wrap:anywhere}
+.ntf-tx .ntf-q span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ntf-time{font-size:.74rem;color:var(--c-sub2,#64748b);flex:none}
 </style>
 </head>
 <body data-large-title>
@@ -550,8 +586,8 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       <span class="bell-badge" id="bellBadge" hidden>0</span>
     </button>
     <div class="settings">
-      <button type="button" class="gear" id="settingsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <button type="button" class="gear" id="settingsBtn" aria-haspopup="menu" aria-expanded="false" aria-label="Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
       </button>
       <div class="menu" id="settingsMenu" role="menu" aria-label="Appearance" hidden>
         <div class="menu-label">Appearance</div>
@@ -752,17 +788,33 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     if (!AFFILIATE || document.hidden) return;
     try { const d = await api(NOTIF_API); setBell(d.unread || 0); } catch (e) { /* the bell just stays as it was */ }
   }
+  let lastUnread = 0;
+  function ntfScreen() {
+    let el = document.getElementById('ntfScreen');
+    if (el) return el;
+    el = document.createElement('div'); el.id = 'ntfScreen';
+    el.innerHTML = '<header class="ntf-bar"><button type="button" data-ntfback aria-label="Back">←</button><h2>Notifications</h2></header><div class="ntf-body"><p class="ntf-h">Loading…</p></div>';
+    el.addEventListener('click', (e) => { if (e.target.closest('[data-ntfback]')) { if (seenOtherView) history.back(); else go('#overview'); } });
+    document.body.appendChild(el); document.body.style.overflow = 'hidden';
+    return el;
+  }
+  function closeNtfScreen() {
+    const el = document.getElementById('ntfScreen'); if (!el) return;
+    el.remove(); document.body.style.overflow = '';
+  }
+  let seenOtherView = false;
   function renderNotifications() {
-    load(NOTIF_API, () => api(NOTIF_API), (d) => {
-      setBell(d.unread || 0);
-      main.innerHTML = `
-        ${hero('Notifications', 'Everything happening', 'Sales, payouts, invitations and account updates show up here.')}
-        <div class="qa-row"><button type="button" class="qa" id="nAll" ${d.unread ? '' : 'disabled'}>Mark all as read</button></div>
-        <div class="ds-stack" id="nList" style="margin-bottom:40px">${d.items.length ? d.items.map(n => `
+    const box = ntfScreen().querySelector('.ntf-body');
+    load(NOTIF_API, () => api(NOTIF_API).catch((e) => { box.innerHTML = '<p class="ntf-h">Could not load notifications. Go back and try again.</p>'; throw e; }), (d) => {
+      d.items.sort((x, y) => String(y.createdAt || '').localeCompare(String(x.createdAt || '')));   // newest first
+      setBell(d.unread || 0); lastUnread = d.unread || 0;
+      box.innerHTML = `
+        <div class="ntf-top"><span class="ntf-h">Recent activity</span><button type="button" id="nAll" ${d.unread ? '' : 'disabled'}>Mark all as read</button></div>
+        <div id="nList">${d.items.length ? d.items.map(n => `
           <button type="button" class="ntf ${n.read ? '' : 'unread'}" data-id="${escapeHtml(n.id)}" data-link="${escapeHtml(n.link || '')}">
-            <span class="ntf-ic">${NOTIF_ICON[n.kind] || NOTIF_ICON.info}</span>
-            <span class="ntf-tx"><b>${escapeHtml(n.title)}</b>${n.body ? `<span>${escapeHtml(n.body)}</span>` : ''}<small>${ago(n.createdAt)}</small></span>
-            ${n.read ? '' : '<i class="ntf-dot" aria-hidden="true"></i>'}
+            <img class="ntf-ic" src="/MINDSHIFT.jpg" alt="">
+            <span class="ntf-tx"><b>${escapeHtml(n.title)}</b>${n.body ? `<span class="ntf-q"><span>${escapeHtml(n.body)}</span></span>` : ''}</span>
+            <span class="ntf-time">${ago(n.createdAt)}</span>
           </button>`).join('') : `<div class="ds-empty">Nothing yet. New sales, payouts and updates will appear here.</div>`}</div>`;
       document.getElementById('nAll').addEventListener('click', async (e) => {
         e.currentTarget.disabled = true;
@@ -807,6 +859,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     return { view: VIEWS.includes(parts[0]) ? parts[0] : 'overview', arg: parts[1] ? decodeURIComponent(parts[1]) : null };
   }
   function route() {
+    if (!location.hash.startsWith('#notifications')) { closeNtfScreen(); seenOtherView = true; }
     if (!AFFILIATE) return;
     const { view, arg } = parseHash();
     currentView = view;
@@ -863,21 +916,18 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
         <div class="ds-sec"><span>${title}</span>${link ? `<a href="${link}" data-go="${link}">View all</a>` : ''}</div>
         <div class="ds-stack">${rows.length ? rows.join('') : `<div class="ds-empty">${emptyMsg}</div>`}</div>`;
       main.innerHTML = `
-        ${hero('Overview', `Welcome back, ${first}`, 'Here’s how your book promotions are doing.')}
-        <div class="qa-row">
-          <a class="qa primary" href="#products" data-go="#products">Browse Products</a>
-          <a class="qa" href="#sales" data-go="#sales">View Sales</a>
-          <a class="qa" href="#wallet" data-go="#wallet">Wallet</a>
+        <div class="ov">
+          <div class="ov-hi"><div><small>Welcome back</small><h1>${escapeHtml(first)}</h1></div></div>
+          <div class="ov-bal">
+            <small>Available balance</small><b>${money(s.availableBalance)}</b>
+            <div class="ov-bar"><i style="width:${Math.min(100, Math.round(s.availableBalance / (w.minPayout || 5000) * 100))}%"></i></div>
+            <p>${s.availableBalance >= (w.minPayout || 5000) ? 'You’ve reached the payout minimum.' : money((w.minPayout || 5000) - s.availableBalance) + ' more to reach the ' + money(w.minPayout || 5000) + ' payout minimum.'}</p>
+            <a href="#wallet" data-go="#wallet">Open wallet ›</a>
+          </div>
+          <div class="ov-stats"><div><b>${nf.format(s.totalSales)}</b><small>Books sold</small></div><div><b>${money(s.pendingCommission)}</b><small>Pending</small></div><div><b>${money(s.totalEarnings)}</b><small>Total earned</small></div></div>
+          <div class="ov-acts"><a class="main" href="#products" data-go="#products">Browse books</a><a href="#sales" data-go="#sales">My sales</a><a href="#analytics" data-go="#analytics">Analytics</a></div>
+          <div class="ov-note">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}<br>Total paid out: ${money(s.totalPaidOut)}</div>
         </div>
-        <div class="metric-grid">
-          <div class="metric"><div class="v">${money(s.availableBalance)}</div><div class="l">Available Balance</div></div>
-          <div class="metric"><div class="v">${money(s.pendingCommission)}</div><div class="l">Pending Commission</div></div>
-          <div class="metric"><div class="v">${money(s.totalEarnings)}</div><div class="l">Total Earnings</div></div>
-          <div class="metric"><div class="v">${money(s.totalPaidOut)}</div><div class="l">Total Paid Out</div></div>
-          <div class="metric"><div class="v">${nf.format(s.totalSales)}</div><div class="l">Total Sales</div></div>
-          <div class="metric"><div class="v">${nf.format(p.totalClicks)}</div><div class="l">Clicks (${p.periodDays} days)</div></div>
-        </div>
-        <div class="note" style="margin-top:10px">${escapeHtml(balanceNote({ minPayout: w.minPayout, availableBalance: s.availableBalance, pendingPayout: w.pendingPayout }))}</div>
 
         <div class="fn-card blk">
           <div class="fn-tag">Performance · last ${p.periodDays} days</div>
