@@ -18,7 +18,7 @@ const { notify } = require('../lib/notify');
 const router = express.Router();
 
 // Brevo template IDs used only by this file.
-const BREVO_BANK_OTP_TEMPLATE_ID = Number(process.env.BREVO_BANK_OTP_TEMPLATE_ID || 3); // bank-details-change verification code
+const BREVO_BANK_OTP_TEMPLATE_ID = 12; // bank-details-change verification code
 const BREVO_AFFILIATE_WELCOME_TEMPLATE_ID = Number(process.env.BREVO_AFFILIATE_WELCOME_TEMPLATE_ID || 4); // successful affiliate onboarding
 
 // ---------------- Affiliate program ----------------
@@ -44,7 +44,7 @@ async function generateUniqueAffiliateCode(name) {
 // Sends the 6-digit bank-details verification code. Not fire-and-forget —
 // the caller needs to know whether it actually went out before telling the
 // affiliate "check your email".
-async function sendBankOtpEmail(email, name, code) {
+async function sendBankOtpEmail(email, name, code, firstTime) {
   if (!BREVO_API_KEY || !email) return { ok: false, error: 'Email delivery is not configured.' };
   try {
     const emailRes = await fetch('https://api.brevo.com/v3/smtp/email', {
@@ -58,7 +58,7 @@ async function sendBankOtpEmail(email, name, code) {
         sender: { name: BREVO_SENDER_NAME, email: BREVO_SENDER_EMAIL },
         to: [{ email, name: name || undefined }],
         templateId: BREVO_BANK_OTP_TEMPLATE_ID,
-        params: { name: name || 'there', code }
+        params: { name: name || 'there', code, firstTime }
       })
     });
     if (!emailRes.ok) {
@@ -258,7 +258,7 @@ router.post('/api/affiliate/bank/otp', requireUser, async (req, res) => {
     const hash = crypto.createHash('sha256').update(code).digest('hex');
     const now = admin.firestore.Timestamp.now();
 
-    const sent = await sendBankOtpEmail(email, data.name, code);
+    const sent = await sendBankOtpEmail(email, data.name, code, !data.bank);
     if (!sent.ok) return res.status(502).json({ error: sent.error });
 
     // A fresh code request invalidates any previously-granted verified
