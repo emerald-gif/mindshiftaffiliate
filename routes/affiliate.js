@@ -64,7 +64,7 @@ async function sendBankOtpEmail(email, name, code, firstTime) {
     if (!emailRes.ok) {
       const txt = await emailRes.text().catch(() => null);
       console.error('Brevo bank-otp email error', emailRes.status, txt);
-      return { ok: false, error: 'Could not send the verification code. Please try again.' };
+      return { ok: false, error: `Could not send the verification code (email error ${emailRes.status}). Please try again.` };
     }
     return { ok: true };
   } catch (e) {
