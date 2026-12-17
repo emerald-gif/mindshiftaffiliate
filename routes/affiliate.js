@@ -339,6 +339,26 @@ router.post('/api/affiliate/bank/otp/verify', requireUser, async (req, res) => {
   }
 });
 
+// Naira (Nigerian bank) or US-dollar (international) payout account. Earnings are held in naira either way;
+// a dollar account is paid the naira balance converted at the rate on payout day.
+function buildBank(b) {
+  b = b || {};
+  const cur = b.currency === 'USD' ? 'USD' : 'NGN';
+  const t = (v, n) => String(v || '').trim().slice(0, n);
+  const bank = { currency: cur, bankName: t(b.bankName, 80), accountName: t(b.accountName, 120), accountNumber: t(b.accountNumber, 34) };
+  if (!bank.bankName || !bank.accountName || !bank.accountNumber) return { error: 'Bank name, account name and account number are all required.' };
+  if (cur === 'NGN') return /^\d{10}$/.test(bank.accountNumber) ? { bank } : { error: 'Account number should be exactly 10 digits.' };
+  bank.accountNumber = bank.accountNumber.replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z0-9-]{6,34}$/.test(bank.accountNumber)) return { error: 'Enter a valid account number or IBAN.' };
+  bank.swift = t(b.swift, 11).replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z0-9]{8}([A-Z0-9]{3})?$/.test(bank.swift)) return { error: 'Enter the bank\u2019s SWIFT/BIC code (8 or 11 characters).' };
+  bank.country = t(b.country, 60);
+  if (!bank.country) return { error: 'Enter the bank\u2019s country.' };
+  const routing = t(b.routing, 9);
+  if (routing) { if (!/^\d{9}$/.test(routing)) return { error: 'A US routing number is 9 digits.' }; bank.routing = routing; }
+  return { bank };
+}
+
 // PUT /api/affiliate/bank — affiliate updates their own bank account details
 // (used to receive Monday payouts). Does not touch balances.
 // Locked while a payout is queued for them (pendingPayout > 0) — the amount
@@ -375,11 +395,9 @@ router.put('/api/affiliate/bank', requireUser, async (req, res) => {
       return res.status(401).json({ error: 'Please verify with the code sent to your email first.', needsVerification: true });
     }
 
-    const bank = {
-      bankName: String(bankName).trim().slice(0, 80),
-      accountName: String(accountName).trim().slice(0, 120),
-      accountNumber: String(accountNumber).trim().slice(0, 20)
-    };
+    const built = buildBank(req.body);
+    if (built.error) return res.status(400).json({ error: built.error });
+    const bank = built.bank;
     // Single-use: the verified window is consumed the moment it's spent on
     // an actual save, so a second save attempt needs a fresh code again.
     const update = { bank, bankVerified: admin.firestore.FieldValue.delete() };
