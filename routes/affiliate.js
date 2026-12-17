@@ -18,7 +18,7 @@ const { notify } = require('../lib/notify');
 const router = express.Router();
 
 // Brevo template IDs used only by this file.
-const BREVO_BANK_OTP_TEMPLATE_ID = 12; // bank-details-change verification code
+const BREVO_BANK_OTP_TEMPLATE_ID = 3; // bank-details-change verification code
 const BREVO_AFFILIATE_WELCOME_TEMPLATE_ID = Number(process.env.BREVO_AFFILIATE_WELCOME_TEMPLATE_ID || 4); // successful affiliate onboarding
 
 // ---------------- Affiliate program ----------------
