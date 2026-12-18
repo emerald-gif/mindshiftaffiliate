@@ -529,13 +529,9 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
       Overview
     </button>
-    <button class="nav-item" data-view="notifications" data-go="#notifications">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>
-      Notifications
-    </button>
     <button class="nav-item" data-view="products" data-go="#products">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h12v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h12"/></svg>
-      Products
+      Marketplace
     </button>
     <button class="nav-item" data-view="analytics" data-go="#analytics">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M12 20V4"/><path d="M20 20v-7"/></svg>
@@ -960,7 +956,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
             <div class="fn-fig"><b>${nf.format(p.bookPurchases)}</b><span>Purchases</span></div>
             <div class="fn-fig"><b>${p.conversionRate}%</b><span>Conversion</span></div>
           </div>
-          ${p.totalClicks || p.bookPurchases ? lineChart(p.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity yet. Pick a book in <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:700">Products</a> and share your link.</div>`}
+          ${p.totalClicks || p.bookPurchases ? lineChart(p.series, CLICK_SALE_KEYS) : `<div class="fn-empty">No activity yet. Pick a book in <a href="#products" data-go="#products" style="color:var(--indigo);font-weight:700">Marketplace</a> and share your link.</div>`}
         </div>
 
         ${section('Recent sales', a.recentSales.map(r => dsRow(escapeHtml(r.book), fmtDate(r.date), money(r.commission), pill(r.status))), 'No sales yet.', '#sales')}
@@ -1033,7 +1029,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
       const cats = [...new Set(d.products.map(p => p.category))].sort();
       dataScreen({
         before: inviteCards(d.invites || []),
-        title: 'Products', file: 'products',
+        title: 'Marketplace', file: 'products',
         sub: `Pick a book and get your own link for it. You earn the commission shown whenever someone buys that book through your link (within ${d.attributionWindowDays} days).`,
         rows: d.products, placeholder: 'Search book or author…',
         statuses: cats.length > 1 ? cats : null, statusOf: p => p.category, searchText: p => `${p.title} ${p.author}`,
@@ -1292,7 +1288,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
         sub: 'All sales made through your book links.',
         rows: d.sales, range: true, placeholder: 'Search book or order…',
         statuses: ['Pending', 'Confirmed', 'Refunded', 'Cancelled'], statusOf: r => r.status,
-        dateOf: r => r.date, searchText: r => `${r.book} ${r.reference}`, empty: 'No sales yet. Share a book link from Products.',
+        dateOf: r => r.date, searchText: r => `${r.book} ${r.reference}`, empty: 'No sales yet. Share a book link from the Marketplace.',
         sorts: [
           { k: 'new', label: 'Newest first', cmp: (a, b) => dsDate(b.date) - dsDate(a.date) },
           { k: 'old', label: 'Oldest first', cmp: (a, b) => dsDate(a.date) - dsDate(b.date) },
