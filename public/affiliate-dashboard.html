@@ -3,7 +3,7 @@
 <head>
 <script>(function(){try{var c=localStorage.getItem('msb_theme'),d=c==='dark'||(c!=='light'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement;r.setAttribute('data-theme',d?'dark':'light');r.style.colorScheme=d?'dark':'light'}catch(e){}})()</script>
 <script src="/theme.js" defer></script>
-<script src="/dash-currency.js?v=1"></script>
+<script src="/dash-currency.js?v=2"></script>
 <link rel="icon" href="/MINDSHIFT.jpg">
 
   <meta charset="utf-8" />
@@ -51,6 +51,7 @@ a.browse:hover svg{transform:translateX(2px);}
   background:var(--c-bg,#fff);border:1px solid var(--c-line,#e2e8f0);border-radius:18px;box-shadow:0 18px 44px rgba(15,23,42,.18);
   transform-origin:top right;animation:menuIn .16s ease-out;}
 .menu[hidden]{display:none;}
+html .menu{background:var(--c-bg,#fff) !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;border:1px solid var(--c-line,#e2e8f0) !important;box-shadow:0 18px 44px rgba(15,23,42,.18) !important}
 @keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97);}to{opacity:1;transform:none;}}
 .menu-label{padding:8px 12px 6px;font-size:0.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mute,#94a3b8);}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:0;background:none;border-radius:12px;
@@ -498,7 +499,10 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
 #ntfScreen{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--c-bg,#fff);color:var(--primary)}
 .ntf-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;border-bottom:1px solid var(--c-line,#e2e8f0)}
 .ntf-bar h2{margin:0;font-size:1.15rem}
-.ntf-bar button{width:42px;height:42px;border:0;border-radius:50%;background:none;color:inherit;font-size:1.5rem;cursor:pointer}
+.ntf-bar{justify-content:flex-start!important}
+.ntf-bar button{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--c-line,#f1f5f9);color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ntf-bar button:active{transform:scale(.93)}
+.ntf-bar button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ntf-body{flex:1;overflow-y:auto;overscroll-behavior:contain;width:100%;max-width:640px;margin:0 auto;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box}
 .ntf-body>.ntf-h{padding:0 8px}
 .ntf-top button{border:0;background:none;font:inherit;font-size:.82rem;font-weight:700;color:var(--indigo);cursor:pointer}.ntf-top button:disabled{opacity:.4;cursor:default}
@@ -805,7 +809,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     let el = document.getElementById('ntfScreen');
     if (el) return el;
     el = document.createElement('div'); el.id = 'ntfScreen';
-    el.innerHTML = '<header class="ntf-bar"><button type="button" data-ntfback aria-label="Back">←</button><h2>Notifications</h2></header><div class="ntf-body"><p class="ntf-h">Loading…</p></div>';
+    el.innerHTML = '<header class="ntf-bar"><button type="button" data-ntfback aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Notifications</h2></header><div class="ntf-body"><p class="ntf-h">Loading…</p></div>';
     el.addEventListener('click', (e) => { if (e.target.closest('[data-ntfback]')) { if (seenOtherView) history.back(); else go('#overview'); } });
     document.body.appendChild(el); document.body.style.overflow = 'hidden';
     return el;
