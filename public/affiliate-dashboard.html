@@ -476,6 +476,23 @@ html .menu{background:var(--c-bg,#fff) !important;-webkit-backdrop-filter:none !
 .bf-hint{font-size:.78rem;line-height:1.5;color:var(--c-sub2,#64748b);margin:-6px 0 14px}
 .cur-note{font-size:.8rem;line-height:1.55;border:1px solid var(--c-line,#e2e8f0);border-radius:14px;padding:12px 14px;margin:14px 0;color:var(--c-sub2,#64748b);background:var(--c-bg,#fff)}
 .cur-note a{color:var(--indigo,#4f46e5);font-weight:700;cursor:pointer}
+
+/* ── DESKTOP: permanent sidebar, wider content (phones keep the slide-in menu) ── */
+@media (min-width:1024px){
+  .sidebar{transform:none;width:260px;box-shadow:none;border-right:1px solid var(--c-line,#e2e8f0);z-index:150;transition:none}
+  .sidebar-overlay,.menu-btn{display:none}
+  .sidebar-head{padding:24px 22px 18px}
+  .sidebar-head img{width:32px;height:32px}
+  .sidebar-nav{padding:16px 14px}
+  .sidebar-nav .nav-item{font-size:.92rem;padding-top:11px;padding-bottom:11px}
+  .nav-item.sub{font-size:.88rem}
+  header{margin-left:260px;justify-content:flex-end;padding:14px 40px}
+  header .left{display:none}
+  .wrap{max-width:none;margin:0 0 0 260px;padding:12px 40px 72px}
+  #mainContent{max-width:1000px;margin:0 auto}
+  .bf,#ntfScreen{left:260px}
+  .bf-inner{max-width:640px}
+}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
