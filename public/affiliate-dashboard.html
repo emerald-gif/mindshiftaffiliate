@@ -1448,7 +1448,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   // ── Payout Settings ──
   // Email notifications: every email with an on/off switch; money + account emails are "Always on". Saves as you tap.
   async function renderEmailSettings() {
-    main.innerHTML = `${hero('Settings', 'Email notifications', 'Choose which emails you get. Emails about money and your account are always on.')}
+    main.innerHTML = `${hero('Settings', 'Email notifications', 'Choose which emails you get. Switch any of them off or on whenever you like.')}
       <div class="card" style="margin-top:20px;margin-bottom:40px;"><div class="ds-s" id="emsTo" style="margin-bottom:6px"></div><div id="emsBody"><div class="empty">Loading…</div></div><div class="save-msg" id="emsMsg" style="margin-top:12px"></div></div>`;
     const body = document.getElementById('emsBody'), msg = document.getElementById('emsMsg');
     let items = [];
