@@ -493,6 +493,15 @@ html .menu{background:var(--c-bg,#fff) !important;-webkit-backdrop-filter:none !
   .bf,#ntfScreen{left:260px}
   .bf-inner{max-width:640px}
 }
+.ems-g{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c-sub2,#64748b);margin:18px 0 4px}
+.ems-g:first-child{margin-top:4px}
+.ems-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--c-line,#e2e8f0)}
+.ems-row b{font-size:.92rem}
+.ems-lock{flex:none;font-size:.72rem;font-weight:700;color:var(--c-sub2,#64748b);background:rgba(100,116,139,.14);border-radius:999px;padding:5px 10px}
+.ems-sw{flex:none;position:relative;width:48px;height:30px;border-radius:999px;border:0;background:#cbd5e1;cursor:pointer;transition:background .15s;padding:0}
+.ems-sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ems-sw.on{background:#16a34a}.ems-sw.on::after{transform:translateX(18px)}
+.ems-sw:disabled{opacity:.6}
 </style>
 <link rel="stylesheet" href="/theme.css?v=1">
   <link rel="stylesheet" href="/affiliate-glass.css">
@@ -581,6 +590,10 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     <button class="nav-item sub" data-view="settings" data-go="#settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0116 0"/></svg>
       Payout Settings
+    </button>
+    <button class="nav-item sub" data-view="email-settings" data-go="#email-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 003.4 0"/></svg>
+      Email notifications
     </button>
   </div>
   <div class="sidebar-foot">
@@ -887,7 +900,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     }
     el.classList.toggle('show', !!AFFILIATE && !hasBank() && !isSuspended() && currentView !== 'settings');
   }
-  const VIEWS = ['overview', 'notifications', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings'];
+  const VIEWS = ['overview', 'notifications', 'products', 'analytics', 'sales', 'abandoned', 'wallet', 'payouts', 'upcoming', 'settings', 'email-settings'];
   function parseHash() {
     let h = (location.hash || '').replace(/^#/, '');
     if (!h && new URLSearchParams(location.search).get('view') === 'account') h = 'settings';
@@ -912,6 +925,7 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
     if (view === 'wallet') return renderWallet();
     if (view === 'payouts') return renderPayouts();
     if (view === 'upcoming') return renderUpcoming();
+    if (view === 'email-settings') return renderEmailSettings();
     return renderSettingsView();
   }
   function go(hash) { if (location.hash === hash) route(); else location.hash = hash; }
@@ -1432,6 +1446,26 @@ try{if(localStorage.getItem('msb_last_signed_in')!=='1'){document.documentElemen
   }
 
   // ── Payout Settings ──
+  // Email notifications: every email with an on/off switch; money + account emails are "Always on". Saves as you tap.
+  async function renderEmailSettings() {
+    main.innerHTML = `${hero('Settings', 'Email notifications', 'Choose which emails you get. Emails about money and your account are always on.')}
+      <div class="card" style="margin-top:20px;margin-bottom:40px;"><div class="ds-s" id="emsTo" style="margin-bottom:6px"></div><div id="emsBody"><div class="empty">Loading…</div></div><div class="save-msg" id="emsMsg" style="margin-top:12px"></div></div>`;
+    const body = document.getElementById('emsBody'), msg = document.getElementById('emsMsg');
+    let items = [];
+    try { const d = await api('/api/affiliate/email-prefs'); items = d.items || []; if (d.email) document.getElementById('emsTo').textContent = 'Emails go to ' + d.email; }
+    catch (e) { body.innerHTML = `<div class="empty">${escapeHtml(e.message || 'Could not load your settings.')}</div>`; return; }
+    const groups = items.map(x => x.group).filter((g, i, a) => a.indexOf(g) === i);
+    body.innerHTML = groups.map(g => `<div class="ems-g">${escapeHtml(g)}</div>` + items.filter(x => x.group === g).map(x => `<div class="ems-row"><div><b>${escapeHtml(x.title)}</b><div class="ds-s">${escapeHtml(x.desc)}</div></div>${x.locked ? '<span class="ems-lock">Always on</span>' : `<button type="button" class="ems-sw ${x.on ? 'on' : ''}" role="switch" aria-checked="${x.on}" aria-label="${escapeHtml(x.title)}" data-k="${escapeHtml(x.key)}"></button>`}</div>`).join('')).join('');
+    body.addEventListener('click', async (e) => {
+      const b = e.target.closest('.ems-sw'); if (!b || b.disabled) return;
+      const on = !b.classList.contains('on');
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); b.disabled = true; msg.className = 'save-msg'; msg.textContent = '';
+      try { await api('/api/affiliate/email-prefs', { method: 'PUT', body: { prefs: { [b.dataset.k]: on } } }); msg.textContent = 'Saved.'; msg.className = 'save-msg ok'; }
+      catch (err) { b.classList.toggle('on', !on); b.setAttribute('aria-checked', String(!on)); msg.textContent = err.message || 'Could not save that.'; msg.className = 'save-msg err'; }
+      b.disabled = false;
+    });
+  }
+
   function renderSettingsView() {
     const a = AFFILIATE;
     const locked = (a.pendingPayout || 0) > 0;
