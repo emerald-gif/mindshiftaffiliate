@@ -14,6 +14,7 @@ const {
   nextMondayISO, AFFILIATE_MIN_PAYOUT
 } = require('../lib/shared');
 const { notify } = require('../lib/notify');
+const activityMail = require('../lib/activity-mail');
 
 const router = express.Router();
 
@@ -414,6 +415,31 @@ router.put('/api/affiliate/bank', requireUser, async (req, res) => {
     console.error('/api/affiliate/bank error', err);
     return res.status(500).json({ error: 'Could not update your bank details. Please try again.' });
   }
+});
+
+// ---------------- Email notification settings (template 15 emails) ----------------
+// GET  /api/affiliate/email-prefs  -> every email with its current on/off (locked ones are "Always on")
+// PUT  /api/affiliate/email-prefs  -> { prefs: { sale: false, … } }  (locked / unknown keys are ignored)
+async function myAffiliateDoc(req) {
+  const q = await db.collection('affiliates').where('uid', '==', req.uid).limit(1).get();
+  return q.empty ? null : q.docs[0];
+}
+router.get('/api/affiliate/email-prefs', requireUser, async (req, res) => {
+  try {
+    const doc = await myAffiliateDoc(req);
+    if (!doc) return res.status(404).json({ error: 'No affiliate account yet.' });
+    return res.json({ items: activityMail.prefsView('affiliate', doc.data()), email: doc.data().email || null });
+  } catch (e) { console.error('/api/affiliate/email-prefs GET', e); return res.status(500).json({ error: 'Could not load your notification settings.' }); }
+});
+router.put('/api/affiliate/email-prefs', requireUser, async (req, res) => {
+  try {
+    const doc = await myAffiliateDoc(req);
+    if (!doc) return res.status(404).json({ error: 'No affiliate account yet.' });
+    const clean = activityMail.cleanPrefs('affiliate', req.body);
+    const merged = Object.assign({}, doc.data().emailPrefs || {}, clean);
+    await doc.ref.update({ emailPrefs: merged });
+    return res.json({ ok: true, items: activityMail.prefsView('affiliate', { emailPrefs: merged }) });
+  } catch (e) { console.error('/api/affiliate/email-prefs PUT', e); return res.status(500).json({ error: 'Could not save your notification settings.' }); }
 });
 
 module.exports = router;
